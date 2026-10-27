@@ -1,7 +1,3 @@
-# Documentation (local only)
-petak-docs/
-.claude/
-
 # Dependencies
 node_modules/
 vendor/
@@ -53,3 +49,7 @@ coverage/
 
 # OS
 Thumbs.db
+
+# Documentation (local only)
+petak-docs/
+.claude/

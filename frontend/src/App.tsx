@@ -1,39 +1,218 @@
-import { useEffect, useState } from 'react';
-import { fetchHealth } from './lib/api';
-import type { HealthResponse } from './types/api';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { AppShell } from './components/AppShell';
+import { HomePage } from './pages/HomePage';
+import { PlaceholderPage } from './pages/PlaceholderPage';
 
 function App() {
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    fetchHealth()
-      .then(setHealth)
-      .catch(() => setError('Backend tidak tersedia'));
-  }, []);
-
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <div className="bg-white p-8 rounded-lg shadow-md max-w-md w-full">
-        <h1 className="text-3xl font-bold text-gray-900 mb-4">PetaK</h1>
-        <p className="text-gray-600 mb-6">
-          Sistem Pemesanan Fasilitas Kampus Unpad
-        </p>
-
-        <div className="border-t pt-4">
-          <h2 className="text-sm font-semibold text-gray-700 mb-2">Status Sistem</h2>
-          {error ? (
-            <div className="text-red-600 text-sm">{error}</div>
-          ) : health ? (
-            <div className="text-green-600 text-sm">
-              ✓ Backend: {health.status}
-            </div>
-          ) : (
-            <div className="text-gray-400 text-sm">Memeriksa koneksi...</div>
-          )}
-        </div>
-      </div>
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<AppShell />}>
+          <Route index element={<HomePage />} />
+          <Route path="app" element={<HomePage />} />
+          <Route
+            path="login"
+            element={
+              <PlaceholderPage
+                title="Masuk ke PetaK"
+                description="Masuk dengan Google Unpad akan tersedia setelah integrasi autentikasi pada Sprint 3."
+                status="Direncanakan"
+              />
+            }
+          />
+          <Route
+            path="auth/error"
+            element={
+              <PlaceholderPage
+                title="Autentikasi belum tersedia"
+                description="Alur autentikasi belum diaktifkan pada Sprint 1."
+                status="Belum aktif"
+              />
+            }
+          />
+          <Route
+            path="app/facilities"
+            element={
+              <PlaceholderPage
+                title="Pencarian fasilitas"
+                description="Katalog fasilitas akan terhubung ke API pada Sprint 2. Belum ada data fasilitas yang ditampilkan."
+                status="Menunggu API"
+              />
+            }
+          />
+          <Route
+            path="app/facilities/:facilityId"
+            element={
+              <PlaceholderPage
+                title="Detail fasilitas"
+                description="Detail dan ketersediaan fasilitas akan tersedia setelah katalog dan API selesai."
+                status="Direncanakan"
+              />
+            }
+          />
+          <Route
+            path="app/map"
+            element={
+              <PlaceholderPage
+                title="Peta fasilitas"
+                description="Peta akan menggunakan koordinat fasilitas terverifikasi dari API. Lokasi tidak akan dibuat-buat."
+                status="Menunggu data"
+              />
+            }
+          />
+          <Route
+            path="app/calendar"
+            element={
+              <PlaceholderPage
+                title="Kalender"
+                description="Informasi ketersediaan akan dihubungkan ke API pada sprint berikutnya."
+                status="Direncanakan"
+              />
+            }
+          />
+          <Route
+            path="app/recommendations"
+            element={
+              <PlaceholderPage
+                title="Rekomendasi fasilitas"
+                description="Rekomendasi membutuhkan data fasilitas dan ketersediaan dari API."
+                status="Direncanakan"
+              />
+            }
+          />
+          <Route
+            path="app/bookings/new"
+            element={
+              <PlaceholderPage
+                title="Ajukan peminjaman"
+                description="Formulir dan alur pengajuan belum termasuk shell visual Sprint 1."
+                status="Di luar Sprint 1"
+              />
+            }
+          />
+          <Route
+            path="app/bookings"
+            element={
+              <PlaceholderPage
+                title="Riwayat peminjaman"
+                description="Riwayat akan menampilkan data milik pengguna setelah autentikasi dan API tersedia."
+                status="Direncanakan"
+              />
+            }
+          />
+          <Route
+            path="app/bookings/:bookingId/submitted"
+            element={
+              <PlaceholderPage
+                title="Pengajuan"
+                description="Status pengajuan akan ditampilkan setelah integrasi booking tersedia."
+                status="Direncanakan"
+              />
+            }
+          />
+          <Route
+            path="app/bookings/:bookingId/ticket"
+            element={
+              <PlaceholderPage
+                title="E-ticket"
+                description="E-ticket hanya akan ditampilkan untuk peminjaman yang telah disetujui."
+                status="Direncanakan"
+              />
+            }
+          />
+          <Route
+            path="app/bookings/:bookingId"
+            element={
+              <PlaceholderPage
+                title="Detail peminjaman"
+                description="Status dan detail peminjaman belum tersedia pada Sprint 1."
+                status="Direncanakan"
+              />
+            }
+          />
+          <Route
+            path="app/profile"
+            element={
+              <PlaceholderPage
+                title="Profil"
+                description="Informasi profil akan diambil dari sesi Google Unpad setelah autentikasi tersedia."
+                status="Direncanakan"
+              />
+            }
+          />
+          <Route
+            path="app/notifications"
+            element={
+              <PlaceholderPage
+                title="Notifikasi"
+                description="Notifikasi akan tersedia setelah integrasi API."
+                status="Direncanakan"
+              />
+            }
+          />
+          <Route
+            path="admin"
+            element={
+              <PlaceholderPage
+                title="Dashboard Sarpras"
+                description="Dashboard admin membutuhkan autentikasi dan otorisasi backend."
+                status="Direncanakan"
+              />
+            }
+          />
+          <Route
+            path="admin/bookings"
+            element={
+              <PlaceholderPage
+                title="Antrean peminjaman"
+                description="Antrean admin memerlukan otorisasi dan API."
+                status="Direncanakan"
+              />
+            }
+          />
+          <Route
+            path="admin/bookings/:bookingId"
+            element={
+              <PlaceholderPage
+                title="Tinjau peminjaman"
+                description="Tinjauan dokumen dan keputusan admin belum tersedia."
+                status="Direncanakan"
+              />
+            }
+          />
+          <Route
+            path="admin/facilities"
+            element={
+              <PlaceholderPage
+                title="Kelola fasilitas"
+                description="Pengelolaan fasilitas belum tersedia pada Sprint 1."
+                status="Direncanakan"
+              />
+            }
+          />
+          <Route
+            path="admin/closures"
+            element={
+              <PlaceholderPage
+                title="Jadwal penutupan"
+                description="Pengelolaan penutupan fasilitas membutuhkan API admin."
+                status="Direncanakan"
+              />
+            }
+          />
+          <Route
+            path="*"
+            element={
+              <PlaceholderPage
+                title="Halaman tidak ditemukan"
+                description="Alamat yang dibuka tidak tersedia."
+                status="404"
+              />
+            }
+          />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }
 
