@@ -1,0 +1,21 @@
+{
+  "name": "petak-unpad",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:backend": "cd backend && php artisan serve",
+    "build:frontend": "cd frontend && npm run build",
+    "lint:frontend": "cd frontend && npm run lint",
+    "test:frontend": "cd frontend && npm run test",
+    "test:backend": "cd backend && php artisan test"
+  },
+  "workspaces": [
+    "frontend"
+  ],
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
+    "postcss": "^8.5.32"
+  }
+}
