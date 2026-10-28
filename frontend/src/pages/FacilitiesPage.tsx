@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge, Card, EmptyState, ErrorState, LoadingState, SearchBar, Select } from '../components/ui';
-import { fetchFacilities, fetchLocations } from '../lib/api';
+import { fetchFacilities, fetchLocations, resolveBackendAssetUrl } from '../lib/api';
 import type { Facility, FacilityLocation } from '../types/api';
 
 export function FacilitiesPage() {
@@ -54,7 +54,8 @@ export function FacilitiesPage() {
   }, [searchQuery, selectedLocation]);
 
   const featuredImage = (facility: Facility) => {
-    return facility.images[0]?.path || '/images/facilities/auditorium-bale-santika.png';
+    const imagePath = facility.images[0]?.path || '/images/facilities/auditorium-bale-santika.png';
+    return resolveBackendAssetUrl(imagePath);
   };
 
   if (error) {

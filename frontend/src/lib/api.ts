@@ -6,6 +6,11 @@ import type {
 } from '../types/api';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
+const BACKEND_ORIGIN = import.meta.env.VITE_BACKEND_ORIGIN || new URL(API_BASE_URL).origin;
+
+export function resolveBackendAssetUrl(path: string): string {
+  return new URL(path, BACKEND_ORIGIN).toString();
+}
 
 function isHealthResponse(value: unknown): value is HealthResponse {
   return (

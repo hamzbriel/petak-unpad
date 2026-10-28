@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Badge, Card, EmptyState, ErrorState, LoadingState } from '../components/ui';
-import { fetchFacility } from '../lib/api';
+import { fetchFacility, resolveBackendAssetUrl } from '../lib/api';
 import type { Facility } from '../types/api';
 
 export function FacilityDetailPage() {
@@ -52,7 +52,8 @@ export function FacilityDetailPage() {
     );
   }
 
-  const heroImage = facility.images[0]?.path || '/images/facilities/auditorium-bale-santika.png';
+  const imagePath = facility.images[0]?.path || '/images/facilities/auditorium-bale-santika.png';
+  const heroImage = resolveBackendAssetUrl(imagePath);
 
   return (
     <div className="facility-detail">
