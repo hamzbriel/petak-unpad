@@ -1,0 +1,23 @@
+# Test strategy and evidence
+
+## Test pyramid
+- **Backend unit:** time range overlap, booking policy, recommendations, status transitions.
+- **Backend integration:** migrations, PostgreSQL exclusion, real transactions/concurrency, auth guard, storage permissions, API JSON shape.
+- **Frontend unit:** Zod/stepper, error-state components, status badge, date conversion.
+- **E2E Playwright:** sign-in with test strategy (mock Google in isolated local tests, staging Google test tenancy with eligible identity), facility → booking → admin approval → ticket; rejection and denial.
+- **Visual/responsive:** compare relevant 402px Figma screenshot, inspect 320/390/402/768/1280/1440 widths; ARIA/keyboard screen reader smoke test.
+
+## Critical security scenarios
+Foreign/unverified Google ID denied, forged client email/role denied, login CSRF/state invalid; user A cannot access B's booking/upload, admin unrelated facility forbidden, unauthenticated API rejected, public QR minimal.
+
+## Concurrency scenarios
+Adjacent bookings accepted; two simultaneous admin approvals for overlapping intervals result one success and one 409; cancellation frees interval; active closure prevents approval; rollback has no orphaned occupancy row.
+
+## Performance/quality
+Test environment documented (OS, CPU, database fixtures, network); 10 repetitions minimum for route load and search smoke; p95 thresholds per NFR; test with 100+ facilities and 1000+ bookings for indexes. UX test with representative users, optional SUS goal >68 and task success ≥80% as document proposed target.
+
+## Test case conventions
+`TC-{REQ}-{NN}` with normal, invalid, boundary, concurrent. Record steps, fixtures, expected output, actual output, screenshots/log, test version, PASS/FAIL/BLOCKED. Never mark TODO as PASS.
+
+## Definition of Done
+No critical defects, all Must requirement tests pass, responsive layout checked, API/security review, migrations reversible with backup, docs updated. Consider browser Safari blocked rather than pass if not executed.
