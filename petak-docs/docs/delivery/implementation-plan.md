@@ -7,7 +7,7 @@ Track status: `NOT_STARTED` → `IN_PROGRESS` → `IN_REVIEW` → `DONE`, only D
 | 0 | Foundation | Monorepo, React Vite TS, Laravel, PostgreSQL, env examples, health, lint/test scripts, README | Dev start on Windows; CI baseline green | DONE |
 | 1 | Visual shell | Export PetaK assets; tokens; public/mobile and desktop shells, shared UI | 402px Figma comparison + 1280px responsive; accessibility smoke | DONE |
 | 2 | Catalog & DB | Migrations facilities/locations/amenities/images/users; seed synthetic facilities; facility API; lists/details/map | FR-002/003, ownership tests; no invented coordinates | DONE |
-| 3 | Google auth | OIDC callback, domain+verified email gate, roles, session, protected route, admin scope | FR-001 + security cases | NOT_STARTED |
+| 3 | Google auth | OIDC callback, domain+verified email gate, roles, session, protected route, admin scope | FR-001 + security cases | IN_REVIEW |
 | 4 | Availability & booking | Occupancy constraint; calendar; form wizard; private PDF; idempotency; pending status | FR-004/005, validation+concurrency tests | NOT_STARTED |
 | 5 | Admin review | Admin dashboard shell, scoped queues, approve/reject, closure block, audit events | FR-007, EX-002, 2-admin race test | NOT_STARTED |
 | 6 | History & tickets | status history, cancellations, notifications, e-ticket PDF QR verification | FR-008, EX-001/003/004 integration & privacy | NOT_STARTED |
@@ -30,6 +30,17 @@ Track status: `NOT_STARTED` → `IN_PROGRESS` → `IN_REVIEW` → `DONE`, only D
 - Built the React catalog listing, facility detail, and campus map views and routed them into the app shell.
 - Verification evidence: backend feature test `php artisan test --filter=FacilityCatalogApiTest` passed; Vite production build `npm run build` passed; seeded local database contains 4 facilities, 4 locations, 6 amenities, and 4 images. Browser checks confirmed four catalog cards, loaded catalog/detail images, facility detail content, and the map's facility list. Map markers remain unavailable because coordinates have not been validated; no coordinates were invented.
 - Scope note: the catalog slice is complete for Sprint 2 acceptance, but additional business data and real campus coordinates can be added in a follow-on sprint if the product requires a more complete map layer.
+
+## Sprint 3 — implementation in review
+- Added Socialite Google OIDC callback with OAuth state, PKCE, per-login nonce, signed ID-token issuer/audience/expiry validation, verified-email checks, and an exact case-normalized `mail.unpad.ac.id` allowlist.
+- Google authorization redirects request `prompt=select_account` on every login and omit `login_hint`; logout invalidates only the PetaK session, leaving the Google session untouched.
+- Added an additive user identity/role/status migration and `admin_facilities` scope, Sanctum stateful sessions, CSRF/CORS/session settings, `/api/v1/me`, logout, active-account checks, and role/scope middleware.
+- Added a trusted CLI-only administrator provisioning workflow; user accounts default to `USER` and no public role assignment path is available.
+- Added frontend Google-only sign-in, session recovery/expiry handling, logout, protected application routes, admin-role routes, and access/error states. Catalog and location APIs now require an active session in accordance with D-012; the public landing page remains available.
+- Updated OAuth setup, API, security, source-alignment, changelog, and handoff documentation. The local OAuth key names were checked without exposing values; the configured callback path matches `/auth/google/callback`.
+- Verification: `php artisan test` from `backend/` passed (24 tests, 145 assertions); Pint formatting check passed; frontend `npm run lint` and `npm run build` passed. Oxlint retains one pre-existing `react(set-state-in-effect)` warning in `FacilityDetailPage.tsx`.
+- Browser checks at 375, 402, 768, 1024, 1280, and 1440px showed no horizontal overflow; both authentication images loaded. A protected catalog deep link redirected an unauthenticated session to `/login` when the expected API 401 was simulated. The Google sign-in button and mobile/desktop layouts rendered.
+- User subsequently confirmed that live Google login testing succeeded, including the account selection behavior. Production deployment cookie/CORS settings and deployment-owner acceptance remain to be confirmed; keep Sprint 3 in review until those checks are complete.
 
 ## Vertical-slice work item template
 - **Requirement:** FR/EX IDs, owner, linked Figma node.
