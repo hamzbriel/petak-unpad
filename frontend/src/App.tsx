@@ -1,6 +1,9 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
 import { HomePage } from './pages/HomePage';
+import { FacilitiesPage } from './pages/FacilitiesPage';
+import { FacilityDetailPage } from './pages/FacilityDetailPage';
+import { FacilityMapPage } from './pages/FacilityMapPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 
 function App() {
@@ -30,36 +33,9 @@ function App() {
               />
             }
           />
-          <Route
-            path="app/facilities"
-            element={
-              <PlaceholderPage
-                title="Pencarian fasilitas"
-                description="Katalog fasilitas akan terhubung ke API pada Sprint 2. Belum ada data fasilitas yang ditampilkan."
-                status="Menunggu API"
-              />
-            }
-          />
-          <Route
-            path="app/facilities/:facilityId"
-            element={
-              <PlaceholderPage
-                title="Detail fasilitas"
-                description="Detail dan ketersediaan fasilitas akan tersedia setelah katalog dan API selesai."
-                status="Direncanakan"
-              />
-            }
-          />
-          <Route
-            path="app/map"
-            element={
-              <PlaceholderPage
-                title="Peta fasilitas"
-                description="Peta akan menggunakan koordinat fasilitas terverifikasi dari API. Lokasi tidak akan dibuat-buat."
-                status="Menunggu data"
-              />
-            }
-          />
+          <Route path="app/facilities" element={<FacilitiesPage />} />
+          <Route path="app/facilities/:facilityId" element={<FacilityDetailPage />} />
+          <Route path="app/map" element={<FacilityMapPage />} />
           <Route
             path="app/calendar"
             element={
