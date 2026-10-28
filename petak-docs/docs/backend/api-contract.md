@@ -11,8 +11,10 @@ Successful single resource: `{"data": {...}}`; collection: `{"data": [...], "met
 | GET | `/auth/google/redirect` | Browser redirects to Google, `web.php` |
 | GET | `/auth/google/callback` | OAuth callback, server validation, `web.php` |
 | POST | `/api/v1/logout` | Destroy session and rotate CSRF |
-| GET | `/api/v1/me` | `{id,display_name,email,role,phone}` |
+| GET | `/api/v1/me` | `{id,display_name,email,avatar_url,role}`; session-backed; excludes Google subject and tokens |
 | PATCH | `/api/v1/me` | Editable `phone` only in MVP; Google name/email read-only |
+
+The OAuth redirect and callback use Laravel web/session routes, not JSON API routes. `/api/v1/me`, `/api/v1/logout`, catalog, and location endpoints require an active Sanctum session. The only public JSON endpoint in the current slice is health. `PATCH /api/v1/me` remains deferred until profile schema and validation are present.
 
 ## Facilities / map / availability
 | Method | Path | Query/body |

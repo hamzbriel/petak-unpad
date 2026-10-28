@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Auth\GoogleOidcProvider;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Socialite\Facades\Socialite;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +21,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Socialite::extend('google', function ($app) {
+            return Socialite::buildProvider(
+                GoogleOidcProvider::class,
+                $app['config']['services.google']
+            );
+        });
     }
 }

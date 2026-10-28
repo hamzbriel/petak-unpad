@@ -21,6 +21,7 @@ Page `Prototype` (`98:1057`) contains 30 inspected top-level nodes with mobile 4
 | Figma no explicit Sarpras dashboard layout found | New desktop-first admin screens designed with same tokens |
 | RPL lists password hashing NFR while Google-only does not store app passwords | No local password storage; OAuth token/session security replaces password hashing requirement |
 | Domain email gate may not prove current student/staff | Add explicit statement/production verification caveat, no exaggerated SSO claim |
+| Sprint 2 catalog APIs were anonymous while D-012 restricts catalog/search/map to logged-in users | Sprint 3 protects facility and location APIs and `/app/*`; the public landing page remains available. This follows the higher-priority adopted D-012 decision and preserves catalog functionality after login. |
 
 ## Assumptions needing institutional confirmation
 Facility operating hours, advanced lead time/horizon, 10 MiB PDF limit, data retention, scope of delegated admins, official QR/e-ticket legal acceptance, institutional map/photo rights and institutional OAuth configuration. Defaults are intentionally implementable and configurable; not claims of current Unpad regulations.

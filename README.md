@@ -59,6 +59,9 @@ Frontend akan berjalan di `http://localhost:5173`
 
 - Frontend: http://localhost:5173
 - Backend health: http://localhost:8000/api/v1/health
+- Google login and protected `/app/*` routes: see [local authentication setup](petak-docs/docs/delivery/local-setup.md)
+
+The public landing page remains available at `/`. Facility catalog, details, and map require a verified Google account ending exactly in `@mail.unpad.ac.id`. Local password login and public registration are not supported.
 
 ## Project Structure
 
