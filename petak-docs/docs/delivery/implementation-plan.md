@@ -6,7 +6,7 @@ Track status: `NOT_STARTED` → `IN_PROGRESS` → `IN_REVIEW` → `DONE`, only D
 |---|---|---|---|---|
 | 0 | Foundation | Monorepo, React Vite TS, Laravel, PostgreSQL, env examples, health, lint/test scripts, README | Dev start on Windows; CI baseline green | DONE |
 | 1 | Visual shell | Export PetaK assets; tokens; public/mobile and desktop shells, shared UI | 402px Figma comparison + 1280px responsive; accessibility smoke | DONE |
-| 2 | Catalog & DB | Migrations facilities/locations/amenities/images/users; seed synthetic facilities; facility API; lists/details/map | FR-002/003, ownership tests; no invented coordinates | NOT_STARTED |
+| 2 | Catalog & DB | Migrations facilities/locations/amenities/images/users; seed synthetic facilities; facility API; lists/details/map | FR-002/003, ownership tests; no invented coordinates | DONE |
 | 3 | Google auth | OIDC callback, domain+verified email gate, roles, session, protected route, admin scope | FR-001 + security cases | NOT_STARTED |
 | 4 | Availability & booking | Occupancy constraint; calendar; form wizard; private PDF; idempotency; pending status | FR-004/005, validation+concurrency tests | NOT_STARTED |
 | 5 | Admin review | Admin dashboard shell, scoped queues, approve/reject, closure block, audit events | FR-007, EX-002, 2-admin race test | NOT_STARTED |
@@ -22,6 +22,14 @@ Track status: `NOT_STARTED` → `IN_PROGRESS` → `IN_REVIEW` → `DONE`, only D
 - Verification: frontend build/type-check and lint pass; local Laravel health returned HTTP 200; browser checks at 375, 402, 768, 1024, 1280, and 1440px showed no horizontal overflow; mobile navigation targets were 56px high; route navigation, loading/error/retry, and image loading were exercised.
 - Browser console was clean during normal service operation. A deliberately aborted health request emitted the expected network failure while the UI rendered its error state; retry recovered after the request interception was removed.
 - Limitation: `npm run test` remains an echo-only placeholder; no frontend unit-test runner is configured. Sprint 1 is complete for the visual-shell gate, not for product feature acceptance.
+
+## Sprint 2 — verified delivery
+- Added the facility catalog schema and relational models for locations, amenities, facilities, facility images, and the join table wiring.
+- Implemented the public facility and location API endpoints under `/api/v1`, with search, location, capacity, and amenity filtering in the listing response.
+- Seeded synthetic facility catalog data for local development without inventing coordinates or overwriting production records.
+- Built the React catalog listing, facility detail, and campus map views and routed them into the app shell.
+- Verification evidence: backend feature test `php artisan test --filter=FacilityCatalogApiTest` passed; Vite production build `npm run build` passed; seeded local database contains 4 facilities, 4 locations, 6 amenities, and 4 images. Browser checks confirmed four catalog cards, loaded catalog/detail images, facility detail content, and the map's facility list. Map markers remain unavailable because coordinates have not been validated; no coordinates were invented.
+- Scope note: the catalog slice is complete for Sprint 2 acceptance, but additional business data and real campus coordinates can be added in a follow-on sprint if the product requires a more complete map layer.
 
 ## Vertical-slice work item template
 - **Requirement:** FR/EX IDs, owner, linked Figma node.
