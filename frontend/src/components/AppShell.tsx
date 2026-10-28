@@ -1,10 +1,12 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useState } from 'react';
 import historyIcon from '../assets/icons/history.svg';
 import homeIcon from '../assets/icons/home.svg';
 import profileIcon from '../assets/icons/profile.svg';
 import searchIcon from '../assets/icons/search.svg';
 import unpadLogo from '../assets/images/logo-unpad.png';
-import { ActionLink } from './ui';
+import { ActionLink, Button } from './ui';
+import { useAuth } from '../features/auth/authContext';
 
 const navigationItems = [
   { label: 'Beranda', to: '/app', icon: homeIcon },
@@ -53,6 +55,9 @@ function Brand() {
 }
 
 function ShellHeader() {
+  const { user, status, logout } = useAuth();
+  const [logoutError, setLogoutError] = useState<string | null>(null);
+
   return (
     <header className="app-header">
       <div className="app-header__inner">
@@ -60,9 +65,30 @@ function ShellHeader() {
         <div className="app-header__navigation">
           <Navigation orientation="horizontal" />
         </div>
-        <ActionLink href="/login" variant="outline" className="app-header__login">
-          Masuk
-        </ActionLink>
+        {user ? (
+          <div className="app-header__account">
+            <span className="app-header__account-name">{user.display_name}</span>
+            <Button
+              variant="outline"
+              className="app-header__login"
+              onClick={() => {
+                setLogoutError(null);
+                void logout().catch(() => setLogoutError('Tidak dapat keluar. Periksa koneksi lalu coba lagi.'));
+              }}
+            >
+              Keluar
+            </Button>
+          </div>
+        ) : status === 'anonymous' || status === 'error' ? (
+          <ActionLink href="/login" variant="outline" className="app-header__login">
+            Masuk
+          </ActionLink>
+        ) : (
+          <span className="app-header__login-loading" aria-live="polite">
+            Memeriksa sesi
+          </span>
+        )}
+        {logoutError && <span className="app-header__logout-error" role="alert">{logoutError}</span>}
       </div>
     </header>
   );
