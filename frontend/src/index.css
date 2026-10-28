@@ -686,6 +686,329 @@ p {
   color: var(--color-text-muted);
 }
 
+.facility-page,
+.facility-map-page,
+.facility-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-6);
+}
+
+.facility-page__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.facility-page__header h1,
+.facility-detail h1,
+.facility-map-page h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.facility-page__controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.facility-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+.facility-card {
+  overflow: hidden;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.facility-card__image-link {
+  display: block;
+  background: var(--color-surface-subtle);
+}
+
+.facility-card__image-link img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+}
+
+.facility-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.facility-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.facility-card__status {
+  color: var(--color-status-success);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.facility-card h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.facility-card h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.facility-card__location,
+.facility-card__description,
+.facility-detail__description,
+.facility-detail__panel p,
+.facility-map__item p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.facility-card__stats {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.facility-card__amenities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.badge--small {
+  min-height: 20px;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+.facility-detail__back {
+  color: #7a4a00;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.facility-detail__hero {
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--color-surface-subtle);
+}
+
+.facility-detail__hero img {
+  width: 100%;
+  height: 320px;
+  object-fit: cover;
+}
+
+.facility-detail__content {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.facility-detail__main,
+.facility-detail__sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.facility-detail__title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.facility-detail__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.facility-detail__stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.facility-detail__value {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.facility-detail__label {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.facility-detail__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.facility-detail__panel h2,
+.facility-map__item h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.facility-detail__amenities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.facility-detail__summary dl {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.facility-detail__summary dl div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.facility-detail__summary dt {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.facility-detail__summary dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.facility-map-page__layout {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.facility-map__panel,
+.facility-map__item {
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.campus-map {
+  position: relative;
+  min-height: 340px;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: linear-gradient(135deg, #eef7f2, #f8f1da);
+}
+
+.campus-map__zone {
+  position: absolute;
+  border: 1px solid rgb(8 74 46 / 15%);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 60%);
+}
+
+.campus-map__zone--a {
+  inset: 12% 8% 52% 12%;
+}
+
+.campus-map__zone--b {
+  inset: 52% 16% 10% 44%;
+}
+
+.campus-map__zone--c {
+  inset: 18% 44% 40% 12%;
+}
+
+.campus-map__zone--d {
+  inset: 62% 8% 12% 12%;
+}
+
+.campus-map__marker {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 9999px;
+  background: rgb(251 164 36 / 88%);
+  color: #211a00;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  transform: translate(-50%, -50%);
+}
+
+.campus-map__empty {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  max-width: 280px;
+  padding: 16px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-card);
+  background: rgb(255 255 255 / 80%);
+  color: var(--color-text-muted);
+  font-size: 13px;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+.facility-map__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.facility-map__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.facility-map__item a {
+  color: #7a4a00;
+  font-weight: 700;
+  text-decoration: none;
+}
+
 .dialog {
   width: min(100% - 32px, 520px);
   padding: 0;
