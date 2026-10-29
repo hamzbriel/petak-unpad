@@ -25,7 +25,7 @@ Warm Unpad amber/orange accents, white foundation, black headings, restrained ne
 Avoid bright yellow `#FBFE0D` from one tiny indicator as a universal brand token. Use status colors **with text/icon** not color alone. Test contrast (amber on white insufficient for small text); use dark text on amber buttons; keep Figma brand hue while meeting WCAG.
 
 ## Typography
-- **Figma-verified heading family:** `Unpad Sans` Bold; inspected home heading `22px / 28px / 700`, PetaK wordmark ~19.4px. Must obtain licensed font asset separately; **do not redistribute font files**.
+- **Figma-verified heading family:** `Unpad Sans` Bold; inspected home heading `22px / 28px / 700`, PetaK wordmark ~19.4px. Bundle font files only when their license permits distribution.
 - **Figma-verified body family:** `Poppins`. Body bold `16px / 20px / 700`; small regular `12px / 18px / 400` tracking `0.2px`; tiny regular `10px / 16px` tracking `0.3px`.
 - **Extension for accessibility:** standard content `14–16px` on mobile and desktop; tiny 10/12px only for supplemental badges/labels; ensure legibility. Suggested scale: page H1 28/36 desktop and 22/28 mobile; H2 22/28; H3 18/26; body 14/22 or 16/24; helper 12/18.
 - CSS font stack: `"Unpad Sans", Poppins, system-ui, sans-serif` for headings and `Poppins, system-ui, sans-serif` for body.
@@ -58,7 +58,7 @@ Mobile Figma bottom nav: **Beranda / Pencarian / Riwayat / Profil**. Calendar/ma
 ```
 
 ## Sprint 1 implementation
-The frontend implements the tokens with Tailwind CSS v4's CSS-first `@theme` in `frontend/src/index.css`. The implementation retains the Figma-verified amber, neutral, and typography values above, and uses the documented extension tokens for semantic states, focus, and component feedback. No Unpad Sans or Poppins font files were redistributed; the CSS uses the documented system-font fallbacks.
+The frontend implements the tokens with Tailwind CSS v4's CSS-first `@theme` in `frontend/src/index.css`. The implementation retains the Figma-verified amber, neutral, and typography values above, and uses the documented extension tokens for semantic states, focus, and component feedback. Unpad Sans regular and bold files supplied for this project are bundled under the user's confirmation that their license permits distribution. Poppins regular and bold are loaded from the `@fontsource/poppins` package. The provided combined PetaK/Unpad logo is reused in both the application header and login page.
 
 ## Figma fidelity checklist
 Before calling a UI screen complete: inspect Figma node, retrieve screenshot/design context, export genuine static assets to repository, verify text hierarchy/colors/spacing/scale/icons, verify mobile reference 402px, verify tablet and desktop adaptive layout, and inspect all interactive states. Use shadcn/ui as unstyled/adapted accessibility building blocks, **not** its default palette/shape when different from Figma.

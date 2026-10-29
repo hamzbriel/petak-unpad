@@ -4,7 +4,7 @@ import historyIcon from '../assets/icons/history.svg';
 import homeIcon from '../assets/icons/home.svg';
 import profileIcon from '../assets/icons/profile.svg';
 import searchIcon from '../assets/icons/search.svg';
-import unpadLogo from '../assets/images/logo-unpad.png';
+import { BrandLogo } from './BrandLogo';
 import { ActionLink, Button } from './ui';
 import { useAuth } from '../features/auth/authContext';
 
@@ -47,9 +47,7 @@ function Navigation({ orientation }: NavigationProps) {
 function Brand() {
   return (
     <Link className="brand" to="/app" aria-label="PetaK Unpad, beranda">
-      <span className="brand__wordmark">PetaK</span>
-      <img src={unpadLogo} alt="" aria-hidden="true" />
-      <span className="brand__university">Unpad</span>
+      <BrandLogo className="brand__logo" alt="" />
     </Link>
   );
 }

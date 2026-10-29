@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Button, ErrorState } from '../components/ui';
+import { BrandLogo } from '../components/BrandLogo';
 import { getGoogleLoginUrl } from '../lib/api';
-import unpadLogo from '../assets/figma/auth-unpad-logo.png';
-import unpadWordmark from '../assets/figma/auth-unpad-mask.png';
 
 function getReturnPath(state: unknown): string {
   if (
@@ -29,11 +28,7 @@ export function LoginPage() {
     <div className="auth-page">
       <div className="auth-frame">
         <header className="auth-hero">
-          <div className="auth-brand" aria-label="PetaK Unpad">
-            <span className="auth-brand__wordmark">PetaK</span>
-            <img src={unpadLogo} alt="" aria-hidden="true" />
-            <img className="auth-brand__university" src={unpadWordmark} alt="" aria-hidden="true" />
-          </div>
+          <BrandLogo className="auth-brand" alt="PetaK Unpad" />
           <p>Pusat informasi dan peminjaman fasilitas Universitas Padjadjaran.</p>
         </header>
 

@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Unpad Sans";
+  src: url("./assets/brand/unpad-sans-regular.otf") format("opentype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Unpad Sans";
+  src: url("./assets/brand/unpad-sans-bold.otf") format("opentype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
 @theme {
   --color-brand-primary: #fba424;
   --color-brand-light: #ffd772;
@@ -99,6 +115,16 @@ img {
   display: block;
 }
 
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -135,36 +161,15 @@ img {
 }
 
 .brand {
-  display: grid;
-  grid-template-columns: max-content 18px;
-  grid-template-rows: 1fr 1fr;
+  display: flex;
+  flex: 0 0 auto;
   align-items: center;
   text-decoration: none;
 }
 
-.brand__wordmark {
-  align-self: end;
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.brand img {
-  grid-column: 2;
-  grid-row: 1;
-  width: 17px;
-  height: 14px;
-  object-fit: contain;
-}
-
-.brand__university {
-  grid-column: 1;
-  grid-row: 2;
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1;
+.brand__logo {
+  width: 116px;
+  height: auto;
 }
 
 .app-header__navigation {
@@ -1269,37 +1274,8 @@ p {
 }
 
 .auth-brand {
-  position: relative;
   width: 184px;
-  height: 102px;
-  color: #000;
-}
-
-.auth-brand__wordmark {
-  position: absolute;
-  top: 0;
-  left: 4.49px;
-  font-family: var(--font-display);
-  font-size: 43.552px;
-  font-weight: 700;
-  line-height: 0.9;
-}
-
-.auth-brand > img:first-of-type {
-  position: absolute;
-  top: 15.71px;
-  left: 130.15px;
-  width: 38.146px;
-  height: 31.414px;
-}
-
-.auth-brand__university {
-  position: absolute;
-  top: 31.46px;
-  left: 0;
-  width: 184px;
-  height: 70.326px;
-  object-fit: fill;
+  height: auto;
 }
 
 .auth-hero > p {
@@ -1423,6 +1399,9 @@ p {
 }
 
 @media (min-width: 768px) {
+  .brand__logo {
+    width: 140px;
+  }
   .auth-page {
     align-items: center;
     padding: var(--space-8);
