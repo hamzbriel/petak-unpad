@@ -1,0 +1,227 @@
+.calendar-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-6);
+}
+
+.calendar-page__header {
+  display: grid;
+  gap: var(--space-4);
+  align-items: end;
+}
+
+.calendar-page__header h1 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+.calendar-page__header p:not(.eyebrow) {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+}
+
+.calendar-page__layout {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.availability-calendar,
+.calendar-day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.availability-calendar__toolbar {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.availability-calendar__toolbar h2 {
+  margin: 0;
+  text-align: center;
+  text-transform: capitalize;
+  font-size: 18px;
+}
+
+.availability-calendar__toolbar .button {
+  min-width: 44px;
+  padding-inline: 8px;
+  font-size: 22px;
+}
+
+.availability-calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 1px solid var(--color-brand-primary);
+  border-radius: var(--radius-panel);
+  padding: 8px;
+}
+
+.availability-calendar__weekday {
+  display: grid;
+  min-height: 38px;
+  place-items: center;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.availability-calendar__day {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 48px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.availability-calendar__day:hover {
+  background: var(--color-surface-subtle);
+}
+
+.availability-calendar__day--outside {
+  color: #888888;
+}
+
+.availability-calendar__day--selected {
+  border-color: var(--color-text-primary);
+  font-weight: 700;
+}
+
+.availability-calendar__day--today:not(.availability-calendar__day--selected) {
+  background: var(--color-brand-primary);
+  font-weight: 700;
+}
+
+.availability-calendar__dot,
+.availability-calendar__legend-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-status-warning);
+}
+
+.availability-calendar__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.availability-calendar__legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.availability-calendar__legend-today {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--color-text-primary);
+  border-radius: 50%;
+}
+
+.calendar-day__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.calendar-day__heading h2 {
+  margin: 0;
+  font-size: 18px;
+  text-transform: capitalize;
+}
+
+.calendar-day__heading p,
+.calendar-day__hours {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.calendar-day__pending {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-card);
+  background: #fff3d4;
+  color: #704700;
+  font-size: 14px;
+}
+
+.calendar-day__intervals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.calendar-day__intervals li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-card);
+}
+
+.calendar-day__interval-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-status-danger);
+}
+
+.calendar-day__intervals strong {
+  grid-column: 2;
+  font-size: 14px;
+}
+
+.calendar-day__cta {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .calendar-page__header {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
+  }
+
+  .calendar-page__layout {
+    grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.8fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .calendar-page {
+    padding: var(--space-8) 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .availability-calendar__grid {
+    padding: 4px;
+  }
+
+  .availability-calendar__day {
+    min-height: 42px;
+  }
+}

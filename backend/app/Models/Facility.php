@@ -58,4 +58,19 @@ class Facility extends Model
     {
         return $this->hasMany(FacilityImage::class)->orderBy('sort_order')->orderBy('created_at');
     }
+
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class);
+    }
+
+    public function occupancyBlocks(): HasMany
+    {
+        return $this->hasMany(OccupancyBlock::class);
+    }
+
+    public function closures(): HasMany
+    {
+        return $this->hasMany(FacilityClosure::class);
+    }
 }

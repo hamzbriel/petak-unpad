@@ -22,41 +22,47 @@ The OAuth redirect and callback use Laravel web/session routes, not JSON API rou
 | GET | `/api/v1/facilities` | `search,location_id,capacity_min,amenity_ids[],page,per_page` |
 | GET | `/api/v1/facilities/{id}` | detail, images, amenities, location |
 | GET | `/api/v1/locations` | locations with correct lat/lng |
-| GET | `/api/v1/facilities/{id}/availability` | `start_at,end_at` (UTC), returns active blocked intervals |
-| GET | `/api/v1/calendar` | `start_at,end_at,facility_id?` events without private submitter details |
+| GET | `/api/v1/facilities/{id}/availability` | Required ISO 8601 `start_at,end_at` (UTC); maximum 31 days; returns operating hours, active blocked intervals, and a pending count |
+| GET | `/api/v1/calendar` | Required ISO 8601 `start_at,end_at`, optional `facility_id`; maximum 31 days; active occupancy events only, without private submitter details |
 | GET | `/api/v1/recommendations` | `participants,start_at,end_at,location_id?,amenity_ids[]?` |
 | GET | `/api/v1/events` | Optional informational events from approved records/admin-managed public events; v1 may use approved events if privacy permission flag true |
+
+Sprint 4 active booking endpoints are availability, calendar, booking create/list/detail, and owner-authorized document download. Cancellation, ticket PDF, notifications, recommendations, events, admin review, closures, and QR verification below remain planned contracts until their sprint is implemented.
+
+Availability responses include `facility_id`, `facility_name`, `timezone: "Asia/Jakarta"`, the queried range, `operating_hours`, `blocked_intervals[]` (`starts_at`, `ends_at`, `type`, generic `label`), and `pending_count`. Pending requests are informational only and do not reserve a slot. The calendar response is `{data: CalendarEvent[], meta: {timezone,start_at,end_at}}`.
 
 ## Bookings (USER, own records)
 | Method | Path | Details |
 |---|---|---|
-| POST | `/api/v1/bookings` | `multipart/form-data`, `Idempotency-Key` header; creates PENDING |
+| POST | `/api/v1/bookings` | `multipart/form-data`, required `Idempotency-Key` header; creates PENDING |
 | GET | `/api/v1/bookings` | `status?,page,per_page`; only own |
 | GET | `/api/v1/bookings/{id}` | Booking detail + status events, own only |
-| POST | `/api/v1/bookings/{id}/cancel` | optional `reason`; own, before start, only pending/approved |
+| POST | `/api/v1/bookings/{id}/cancel` | Planned for Sprint 6: optional `reason`; own, before start, only pending/approved |
 | GET | `/api/v1/bookings/{id}/document` | authorized PDF download/stream |
-| GET | `/api/v1/bookings/{id}/ticket.pdf` | only approved booking; authenticated download |
+| GET | `/api/v1/bookings/{id}/ticket.pdf` | Planned for Sprint 6: only approved booking; authenticated download |
 
 ### Create booking request
-`facility_id` UUID; `title` string 3–150; `organizer` string 2–150; `pic_name` string 2–150; `pic_campus_id` string 4–32; `participants` integer positive; `description` string up to 3000; `starts_at`,`ends_at` UTC; `document` PDF ≤10 MiB. `user_id` is taken from session, never from client. Response `201` `{data:{id,ticket_number,status:"PENDING",...}}`. On failure 422, no persisted booking.
+`facility_id` UUID; `title` string 3–150; `organizer` string 2–150; `pic_name` string 2–150; `pic_campus_id` string 4–32; `participants` integer positive and within facility capacity; `description` string up to 3000; `starts_at`,`ends_at` ISO 8601; `document` PDF ≤10 MiB. `Idempotency-Key` is 8–128 characters from `[A-Za-z0-9._:-]`. The server validates PDF MIME and `%PDF-` signature, stores an opaque filename on private storage, and takes `user_id` from the session. A new request returns `201`; the same key and payload replays the prior booking with `200`, while the same key with a different payload returns `409 IDEMPOTENCY_MISMATCH`. Validation failure persists neither booking nor document.
 
 ### Booking detail response shape
 ```json
 {
  "data": {
-   "id":"<uuid>", "ticket_number":"PTK-20261028-000001",
+   "id":"<uuid>", "ticket_number":"PTK-20261029-AB12CD34",
    "status":"PENDING", "facility_id":"<uuid>",
    "facility_name":"Auditorium Bale Santika",
    "title":"Workshop UI/UX", "organizer":"Himatif",
    "participants":60,
    "starts_at":"2026-10-28T06:00:00Z",
    "ends_at":"2026-10-28T08:00:00Z",
-   "status_events":[{"to_status":"PENDING","created_at":"2026-10-27T07:00:00Z","reason":null}],
+   "document_name":"proposal.pdf",
+   "submitted_at":"2026-10-27T07:00:00Z",
+   "status_events":[{"from_status":null,"to_status":"PENDING","created_at":"2026-10-27T07:00:00Z","reason":null}],
    "can_cancel":true,"ticket_available":false
  }
 }
 ```
-`ticket_number` comes from atomic DB sequence or collision-safe generator, independent of creation order timezone; displayed example is illustrative, not an actual issued ticket.
+The ticket example is illustrative. Issued numbers use `PTK-<UTC date>-<random suffix>` and are protected by a database unique constraint.
 
 ## Notifications
 `GET /api/v1/notifications?page=...`; `PATCH /api/v1/notifications/{id}/read`; `POST /api/v1/notifications/read-all`. Only current user's notifications.

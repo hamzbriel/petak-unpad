@@ -24,3 +24,9 @@
 | NFR-007 | whole site | browser E2E | Chrome/Firefox/Safari tested or BLOCKED |
 
 Traceability entry is design intent until implemented. Implementation evidence columns (commit/test run/date) must be appended in project tracking.
+
+## Sprint 4 evidence (review)
+- **FR-004:** availability and calendar endpoints return active occupancy only; 30-second/focus refresh is wired into the calendar and booking flow. The dedicated PostgreSQL suite passes exclusion, adjacency/facility-isolation, append-only trigger, and UTC timestamp checks against `petak_sprint4_test`.
+- **FR-005:** authenticated users can submit validated activity details and a private PDF; successful submission is PENDING with a persisted ticket and initial event. Feature tests cover required/invalid/oversized PDFs, policy boundaries, idempotent replay/mismatch, and owner-only records/documents. A real Chromium walkthrough against Laravel/PostgreSQL verified submission, conflict feedback/recovery, history, and detail.
+- **NFR-001:** document storage uses UUID names on the private local disk, validates MIME and `%PDF-` signature, and authorizes downloads by owner. API tests verify another user receives 404.
+- Sprint 4 remains **IN_REVIEW** until Firefox/Safari coverage required by NFR-007 is verified or explicitly blocked; see the delivery handoff for exact latest test results.

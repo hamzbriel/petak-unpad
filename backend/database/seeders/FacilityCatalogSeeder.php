@@ -8,6 +8,7 @@ use App\Models\FacilityImage;
 use App\Models\Location;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class FacilityCatalogSeeder extends Seeder
 {
@@ -163,7 +164,7 @@ class FacilityCatalogSeeder extends Seeder
             $facility = Facility::query()->firstOrCreate([
                 'slug' => $template['slug'],
             ], [
-                'id' => (string) \Illuminate\Support\Str::uuid(),
+                'id' => (string) Str::uuid(),
                 'location_id' => $locationId,
                 'name' => $template['name'],
                 'slug' => $template['slug'],

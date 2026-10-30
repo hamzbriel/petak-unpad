@@ -1,24 +1,26 @@
-# Sprint 3 handoff — Google authentication
+# Sprint 4 handoff — availability and booking
 
 ## Status
-**IN_REVIEW.** Implementation, local automated checks, and user testing of the live Google login/account chooser have succeeded. Keep the sprint in review until production deployment settings and acceptance are confirmed.
+**IN_REVIEW.** Sprint 4's PostgreSQL, backend, and requested Chromium integration gates pass against the isolated `petak_sprint4_test` database. Keep the sprint in review until the broader NFR-007 Firefox/Safari browser coverage is verified or explicitly blocked.
 
 ## Delivered
-- Google OIDC callback with OAuth state, PKCE, nonce, signature/issuer/audience/lifetime validation, verified-email requirement, and exact normalized `mail.unpad.ac.id` domain check.
-- Additive user identity, active status, role, and administrator facility-scope schema. Existing roles are preserved during login; new users are `USER`.
-- Sanctum stateful sessions, CSRF/CORS configuration, session rotation and invalidation, `/api/v1/me`, logout throttling, active-account checks, role/scope middleware, and CLI-only scoped-admin provisioning.
-- Google-only frontend sign-in, current-session recovery, logout, protected application routes, admin-role routing, and access/error states. Public landing route remains public; catalog and location APIs require an active session per D-012.
-- Safe retryable handling for token-exchange and Google signing-key network failures without forwarding provider response details or credentials.
+- Authenticated availability and calendar APIs, server-side facility/time/capacity rules, PENDING booking submission, and owner-only booking history/detail/PDF download.
+- Private PDF uploads with MIME and `%PDF-` signature checks, 10 MiB limit, random storage names, idempotency fingerprints, and cleanup when writes fail.
+- PostgreSQL occupancy exclusion and append-only status-event migrations; PENDING bookings do not reserve occupancy.
+- Responsive calendar, booking wizard, submission confirmation, history, and detail routes with 30-second/focus availability refresh.
 
 ## Verification
-- Backend: `php artisan test` — 24 tests and 145 assertions passed.
-- PHP: Pint formatting check passed for the changed PHP files.
-- Frontend: `npm run lint` passed with the existing `FacilityDetailPage.tsx` `react(set-state-in-effect)` warning; `npm run build` passed.
-- Browser: login rendered and both exported authentication images loaded. Viewports 375, 402, 768, 1024, 1280, and 1440px had no horizontal overflow. An unauthenticated catalog deep link redirected to `/login` with the session API's expected 401 response.
-- User confirmed live testing succeeded: Google account selection and login flow worked. The chooser is requested on every PetaK login with `prompt=select_account`; logout ends the PetaK session without signing out of Google.
-- Production Google Cloud settings, Workspace policy, and deployment cookie/CORS configuration still require deployment-owner verification.
+- Backend: `php artisan test` with `APP_ENV=testing`, `DB_CONNECTION=pgsql`, `DB_DATABASE=petak_sprint4_test`, and `DB_URL=''` — **38 passed, 283 assertions, 0 failed, 0 skipped**.
+- Focused PostgreSQL suite: `vendor\bin\phpunit --no-configuration --bootstrap vendor\autoload.php tests\Feature\OccupancyConstraintPostgresTest.php` with the same explicit database target — **5 passed, 6 assertions**. This covers overlap exclusion, adjacency/facility isolation, append-only status events, and UTC timestamp round-trip.
+- Applied the 15 pending migrations only to `petak_sprint4_test`, including booking migrations `000001`–`000005` and append-only trigger migration `000006`. The main `petak` database was not migrated, reset, or used by these tests.
+- `vendor\bin\pint --test`, frontend `npm run build`, frontend `npm run lint`, and `git diff --check` passed. Lint reported no warnings; the earlier `FacilityCatalogSeeder.php` formatting and `FacilityDetailPage.tsx` React warning are fixed.
+- Chromium integration used the running React app and Laravel API connected explicitly to `petak_sprint4_test`, with no mock API. At 402px and 1280px, the calendar, wizard schedule/review, confirmation, history, and detail views had no horizontal overflow. Keyboard navigation (Tab/Enter) exercised calendar month/date selection, wizard progression, conflict handling, submission, and history navigation.
+- The real booking flow displayed a closure conflict for 12 November 2026, blocked progression, cleared the stale schedule error after changing to 13 November, and submitted successfully with Enter. The confirmation, history card, and detail showed ticket `PTK-20261030-WIAUBBB2`, `Menunggu verifikasi`, 13 November 2026, 09.00–10.00 WIB, and the uploaded PDF. Loading/empty/error calendar states were also observed in the earlier mock-API UI run; those state checks are not claimed as real-API evidence.
+- The verified responsive target for this handoff is Chromium. Firefox/Safari acceptance under NFR-007 has not been run and remains the reason for `IN_REVIEW`.
 
 ## Next actions
-1. Verify migrations and cookie/CORS settings against the target PostgreSQL and HTTPS deployment environment.
-2. Record deployment-owner acceptance of the live OAuth setup and account eligibility policy.
-3. Keep booking functionality unchanged; proceed to Sprint 4 only after Sprint 3 review is accepted.
+1. Run the same booking acceptance path in Firefox and Safari, or record those browser checks as blocked with the reason.
+2. Keep Sprint 4 in review until the NFR-007 browser coverage is resolved.
+
+## Previous sprint
+Sprint 3 Google OIDC remains **IN_REVIEW** pending deployment-owner confirmation of production Google Workspace policy and cookie/CORS settings. The user previously confirmed the live account chooser and login flow worked.

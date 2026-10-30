@@ -63,3 +63,94 @@ export interface FacilitiesApiResponse {
 export interface LocationsApiResponse {
   data: FacilityLocation[];
 }
+
+export interface AvailabilityInterval {
+  starts_at: string;
+  ends_at: string;
+  type: 'BOOKING' | 'CLOSURE';
+  label: string;
+}
+
+export interface FacilityAvailability {
+  facility_id: string;
+  facility_name: string;
+  timezone: 'Asia/Jakarta';
+  range: {
+    start_at: string;
+    end_at: string;
+  };
+  operating_hours: {
+    opens_at: string;
+    closes_at: string;
+  };
+  blocked_intervals: AvailabilityInterval[];
+  pending_count: number;
+}
+
+export interface CalendarEvent extends AvailabilityInterval {
+  id: string;
+  facility_id: string;
+  facility_name: string;
+}
+
+export interface CalendarResponse {
+  data: CalendarEvent[];
+  meta: {
+    timezone: 'Asia/Jakarta';
+    start_at: string;
+    end_at: string;
+  };
+}
+
+export type BookingStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'COMPLETED';
+
+export interface BookingStatusEvent {
+  from_status: BookingStatus | null;
+  to_status: BookingStatus;
+  created_at: string;
+  reason: string | null;
+}
+
+export interface Booking {
+  id: string;
+  ticket_number: string;
+  status: BookingStatus;
+  facility_id: string;
+  facility_name: string;
+  title: string;
+  organizer: string;
+  pic_name: string;
+  pic_campus_id: string;
+  participants: number;
+  description: string | null;
+  starts_at: string;
+  ends_at: string;
+  document_name: string | null;
+  submitted_at: string;
+  status_events: BookingStatusEvent[];
+  can_cancel: boolean;
+  ticket_available: boolean;
+}
+
+export interface BookingSummary {
+  id: string;
+  ticket_number: string;
+  status: BookingStatus;
+  facility_id: string;
+  facility_name: string;
+  title: string;
+  participants: number;
+  starts_at: string;
+  ends_at: string;
+  document_name: string | null;
+  submitted_at: string;
+}
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  meta: {
+    current_page: number;
+    per_page: number;
+    total: number;
+  };
+}

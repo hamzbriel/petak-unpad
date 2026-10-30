@@ -9,6 +9,9 @@ import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { AuthErrorPage, ForbiddenPage } from './pages/AuthStatusPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
+import { CalendarPage } from './pages/CalendarPage';
+import { BookingWizardPage } from './pages/BookingWizardPage';
+import { BookingDetailPage, BookingHistoryPage, BookingSubmittedPage } from './pages/BookingPages';
 
 function App() {
   return (
@@ -25,16 +28,7 @@ function App() {
               <Route path="app/facilities" element={<FacilitiesPage />} />
               <Route path="app/facilities/:facilityId" element={<FacilityDetailPage />} />
               <Route path="app/map" element={<FacilityMapPage />} />
-              <Route
-                path="app/calendar"
-                element={
-                  <PlaceholderPage
-                    title="Kalender"
-                    description="Informasi ketersediaan akan dihubungkan ke API pada sprint berikutnya."
-                    status="Direncanakan"
-                  />
-                }
-              />
+              <Route path="app/calendar" element={<CalendarPage />} />
               <Route
                 path="app/recommendations"
                 element={
@@ -45,36 +39,9 @@ function App() {
                   />
                 }
               />
-              <Route
-                path="app/bookings/new"
-                element={
-                  <PlaceholderPage
-                    title="Ajukan peminjaman"
-                    description="Formulir dan alur pengajuan belum termasuk Sprint 3."
-                    status="Di luar Sprint 3"
-                  />
-                }
-              />
-              <Route
-                path="app/bookings"
-                element={
-                  <PlaceholderPage
-                    title="Riwayat peminjaman"
-                    description="Riwayat akan menampilkan data milik pengguna setelah fitur booking tersedia."
-                    status="Direncanakan"
-                  />
-                }
-              />
-              <Route
-                path="app/bookings/:bookingId/submitted"
-                element={
-                  <PlaceholderPage
-                    title="Pengajuan"
-                    description="Status pengajuan akan ditampilkan setelah integrasi booking tersedia."
-                    status="Direncanakan"
-                  />
-                }
-              />
+              <Route path="app/bookings/new" element={<BookingWizardPage />} />
+              <Route path="app/bookings" element={<BookingHistoryPage />} />
+              <Route path="app/bookings/:bookingId/submitted" element={<BookingSubmittedPage />} />
               <Route
                 path="app/bookings/:bookingId/ticket"
                 element={
@@ -85,16 +52,7 @@ function App() {
                   />
                 }
               />
-              <Route
-                path="app/bookings/:bookingId"
-                element={
-                  <PlaceholderPage
-                    title="Detail peminjaman"
-                    description="Status dan detail peminjaman belum tersedia pada Sprint 3."
-                    status="Direncanakan"
-                  />
-                }
-              />
+              <Route path="app/bookings/:bookingId" element={<BookingDetailPage />} />
               <Route
                 path="app/profile"
                 element={
