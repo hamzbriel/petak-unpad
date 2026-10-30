@@ -1,8 +1,13 @@
 import type {
   FacilitiesApiResponse,
   Facility,
+  FacilityAvailability,
+  CalendarResponse,
+  Booking,
+  BookingSummary,
   HealthResponse,
   LocationsApiResponse,
+  PaginatedResponse,
 } from '../types/api';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
@@ -18,11 +23,15 @@ export type CurrentUser = {
 
 export class ApiError extends Error {
   readonly status: number;
+  readonly code: string | null;
+  readonly fields: Record<string, string[]>;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, code: string | null = null, fields: Record<string, string[]> = {}) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+    this.code = code;
+    this.fields = fields;
   }
 }
 
@@ -41,36 +50,32 @@ function isHealthResponse(value: unknown): value is HealthResponse {
   );
 }
 
-type ApiErrorPayload = { message: string } | { error: { message: string } };
-
-function isApiError(value: unknown): value is ApiErrorPayload {
+function parseApiError(value: unknown, status: number): ApiError {
   if (typeof value !== 'object' || value === null) {
-    return false;
+    return new ApiError('Permintaan gagal. Coba lagi.', status);
   }
 
-  if ('message' in value && typeof value.message === 'string') {
-    return true;
+  const root = value as Record<string, unknown>;
+  const nested = typeof root.error === 'object' && root.error !== null
+    ? root.error as Record<string, unknown>
+    : root;
+  const message = typeof nested.message === 'string' ? nested.message : 'Permintaan gagal. Coba lagi.';
+  const code = typeof nested.code === 'string' ? nested.code : null;
+  const details = typeof nested.details === 'object' && nested.details !== null
+    ? nested.details as Record<string, unknown>
+    : {};
+  const rawFields = details.fields ?? root.errors;
+  const fields: Record<string, string[]> = {};
+
+  if (typeof rawFields === 'object' && rawFields !== null) {
+    Object.entries(rawFields).forEach(([key, messages]) => {
+      if (Array.isArray(messages)) {
+        fields[key] = messages.filter((item): item is string => typeof item === 'string');
+      }
+    });
   }
 
-  return (
-    'error' in value &&
-    typeof value.error === 'object' &&
-    value.error !== null &&
-    'message' in value.error &&
-    typeof value.error.message === 'string'
-  );
-}
-
-function getErrorMessage(value: unknown): string {
-  if (!isApiError(value)) {
-    return 'Request failed';
-  }
-
-  if ('message' in value) {
-    return value.message;
-  }
-
-  return value.error.message;
+  return new ApiError(message, status, code, fields);
 }
 
 async function requestJson<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -89,10 +94,23 @@ async function requestJson<T>(path: string, options: RequestInit = {}): Promise<
     }
 
     const errorPayload: unknown = await response.json().catch(() => null);
-    throw new ApiError(getErrorMessage(errorPayload), response.status);
+    throw parseApiError(errorPayload, response.status);
   }
 
   return (await response.json()) as T;
+}
+
+function buildQuery(params: Record<string, string | number | undefined>): string {
+  const searchParams = new URLSearchParams();
+
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== '') {
+      searchParams.set(key, String(value));
+    }
+  });
+
+  const query = searchParams.toString();
+  return query ? `?${query}` : '';
 }
 
 function getCookie(name: string): string | null {
@@ -148,6 +166,66 @@ export async function fetchFacility(facilityId: string): Promise<{ data: Facilit
 
 export async function fetchLocations(): Promise<LocationsApiResponse> {
   return requestJson<LocationsApiResponse>('/locations');
+}
+
+export async function fetchAvailability(
+  facilityId: string,
+  startAt: string,
+  endAt: string,
+): Promise<{ data: FacilityAvailability }> {
+  const query = buildQuery({ start_at: startAt, end_at: endAt });
+  return requestJson(`/facilities/${encodeURIComponent(facilityId)}/availability${query}`);
+}
+
+export async function fetchCalendar(params: {
+  facility_id?: string;
+  start_at: string;
+  end_at: string;
+}): Promise<CalendarResponse> {
+  return requestJson(`/calendar${buildQuery(params)}`);
+}
+
+export async function createBooking(formData: FormData, idempotencyKey: string): Promise<{ data: Booking }> {
+  const csrfToken = await ensureCsrfCookie();
+  return requestJson('/bookings', {
+    method: 'POST',
+    headers: {
+      'X-XSRF-TOKEN': csrfToken,
+      'Idempotency-Key': idempotencyKey,
+    },
+    body: formData,
+  });
+}
+
+export async function fetchBookings(params: {
+  status?: string;
+  page?: number;
+  per_page?: number;
+} = {}): Promise<PaginatedResponse<BookingSummary>> {
+  return requestJson(`/bookings${buildQuery(params)}`);
+}
+
+export async function fetchBooking(bookingId: string): Promise<{ data: Booking }> {
+  return requestJson(`/bookings/${encodeURIComponent(bookingId)}`);
+}
+
+export async function downloadBookingDocument(bookingId: string): Promise<Blob> {
+  const url = `${API_BASE_URL}/bookings/${encodeURIComponent(bookingId)}/document`;
+  const response = await fetch(url, {
+    credentials: 'include',
+    headers: { Accept: 'application/pdf, application/json' },
+  });
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      window.dispatchEvent(new Event('petak:session-expired'));
+    }
+
+    const errorPayload: unknown = await response.json().catch(() => null);
+    throw parseApiError(errorPayload, response.status);
+  }
+
+  return response.blob();
 }
 
 export async function fetchCurrentUser(): Promise<CurrentUser> {

@@ -9,6 +9,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -49,14 +50,30 @@ return Application::configure(basePath: dirname(__DIR__))
             }
         });
 
-        $exceptions->render(function (HttpExceptionInterface $exception, Request $request) {
-            if ($request->is('api/v1/*') && $exception->getStatusCode() === 403) {
+        $exceptions->render(function (ValidationException $exception, Request $request) {
+            if ($request->is('api/v1/*')) {
                 return response()->json([
                     'error' => [
-                        'code' => 'FORBIDDEN',
-                        'message' => 'Akses tidak diizinkan.',
+                        'code' => 'VALIDATION_ERROR',
+                        'message' => 'Data yang dikirim belum valid.',
+                        'details' => [
+                            'fields' => $exception->errors(),
+                        ],
                     ],
-                ], 403);
+                ], 422);
+            }
+        });
+
+        $exceptions->render(function (HttpExceptionInterface $exception, Request $request) {
+            if ($request->is('api/v1/*') && in_array($exception->getStatusCode(), [403, 404], true)) {
+                $notFound = $exception->getStatusCode() === 404;
+
+                return response()->json([
+                    'error' => [
+                        'code' => $notFound ? 'NOT_FOUND' : 'FORBIDDEN',
+                        'message' => $notFound ? 'Data tidak ditemukan.' : 'Akses tidak diizinkan.',
+                    ],
+                ], $exception->getStatusCode());
             }
         });
     })->create();

@@ -12,8 +12,6 @@ export function FacilityDetailPage() {
 
   useEffect(() => {
     if (typeof facilityId !== 'string' || facilityId.length === 0) {
-      setError('ID fasilitas tidak valid.');
-      setIsLoading(false);
       return;
     }
 
@@ -35,6 +33,10 @@ export function FacilityDetailPage() {
 
     void loadFacility();
   }, [facilityId]);
+
+  if (typeof facilityId !== 'string' || facilityId.length === 0) {
+    return <ErrorState message="ID fasilitas tidak valid." onRetry={() => window.location.reload()} />;
+  }
 
   if (isLoading) {
     return <LoadingState label="Memuat detail fasilitas..." />;
@@ -124,6 +126,12 @@ export function FacilityDetailPage() {
                 <dd>{facility.bookable ? 'Tersedia untuk peminjaman' : 'Tidak tersedia untuk peminjaman'}</dd>
               </div>
             </dl>
+            <Link
+              className="button button--primary"
+              to={`/app/calendar?facility_id=${encodeURIComponent(facility.id)}`}
+            >
+              Lihat kalender dan ajukan
+            </Link>
           </Card>
         </aside>
       </div>
