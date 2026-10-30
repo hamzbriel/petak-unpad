@@ -1,5 +1,10 @@
 # Documentation change log
 
+## 2026-10-29 — Sprint 4 availability and booking foundation
+- Added the physical booking, private-document, status-event, closure, and occupancy-block migrations; PostgreSQL enforces active interval overlap and status-event append-only behavior.
+- Documented authenticated calendar/availability APIs and pending-only booking submission, including idempotency, PDF validation/storage, and current Sprint 5/6 lifecycle boundaries.
+- Added calendar, booking wizard, confirmation, history, and owner-only detail/download screens; recorded backend/frontend test status and remaining PostgreSQL/browser review gates in the handoff.
+
 ## 2026-10-28 — Sprint 3 authentication implementation
 - Added Google OIDC with signed ID-token, issuer/audience/expiry, OAuth state, PKCE, nonce, verified-email and exact-domain checks.
 - Added Sanctum cookie-session authentication, CSRF/CORS configuration, active-account and role/scope foundations, and a trusted scoped-admin provisioning command.

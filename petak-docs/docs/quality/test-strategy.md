@@ -11,7 +11,15 @@
 Foreign/unverified Google ID denied, forged client email/role denied, login CSRF/state invalid; user A cannot access B's booking/upload, admin unrelated facility forbidden, unauthenticated API rejected, public QR minimal.
 
 ## Concurrency scenarios
-Adjacent bookings accepted; two simultaneous admin approvals for overlapping intervals result one success and one 409; cancellation frees interval; active closure prevents approval; rollback has no orphaned occupancy row.
+Adjacent bookings accepted; two simultaneous admin approvals for overlapping intervals result one success and one 409; cancellation frees interval; active closure prevents approval; rollback has no orphaned occupancy row. `OccupancyConstraintPostgresTest` covers exclusion and append-only trigger behavior and must run against a dedicated PostgreSQL test database, not the developer's `petak` database.
+
+On Windows, after creating the isolated `petak_sprint4_test` database and granting the configured role access, run from `backend/`:
+```powershell
+$env:APP_ENV = 'testing'
+$env:DB_CONNECTION = 'pgsql'
+$env:DB_DATABASE = 'petak_sprint4_test'
+vendor\bin\phpunit --no-configuration --bootstrap vendor\autoload.php tests\Feature\OccupancyConstraintPostgresTest.php
+```
 
 ## Performance/quality
 Test environment documented (OS, CPU, database fixtures, network); 10 repetitions minimum for route load and search smoke; p95 thresholds per NFR; test with 100+ facilities and 1000+ bookings for indexes. UX test with representative users, optional SUS goal >68 and task success ≥80% as document proposed target.

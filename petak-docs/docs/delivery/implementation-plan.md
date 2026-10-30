@@ -8,7 +8,7 @@ Track status: `NOT_STARTED` → `IN_PROGRESS` → `IN_REVIEW` → `DONE`, only D
 | 1 | Visual shell | Export PetaK assets; tokens; public/mobile and desktop shells, shared UI | 402px Figma comparison + 1280px responsive; accessibility smoke | DONE |
 | 2 | Catalog & DB | Migrations facilities/locations/amenities/images/users; seed synthetic facilities; facility API; lists/details/map | FR-002/003, ownership tests; no invented coordinates | DONE |
 | 3 | Google auth | OIDC callback, domain+verified email gate, roles, session, protected route, admin scope | FR-001 + security cases | IN_REVIEW |
-| 4 | Availability & booking | Occupancy constraint; calendar; form wizard; private PDF; idempotency; pending status | FR-004/005, validation+concurrency tests | NOT_STARTED |
+| 4 | Availability & booking | Occupancy constraint; calendar; form wizard; private PDF; idempotency; pending status | FR-004/005, validation+concurrency tests | IN_REVIEW |
 | 5 | Admin review | Admin dashboard shell, scoped queues, approve/reject, closure block, audit events | FR-007, EX-002, 2-admin race test | NOT_STARTED |
 | 6 | History & tickets | status history, cancellations, notifications, e-ticket PDF QR verification | FR-008, EX-001/003/004 integration & privacy | NOT_STARTED |
 | 7 | Enhancement | Recommendations, summary dashboard, UX optimization | FR-006/009, performance and usability tests | NOT_STARTED |
@@ -41,6 +41,13 @@ Track status: `NOT_STARTED` → `IN_PROGRESS` → `IN_REVIEW` → `DONE`, only D
 - Verification: `php artisan test` from `backend/` passed (24 tests, 145 assertions); Pint formatting check passed; frontend `npm run lint` and `npm run build` passed. Oxlint retains one pre-existing `react(set-state-in-effect)` warning in `FacilityDetailPage.tsx`.
 - Browser checks at 375, 402, 768, 1024, 1280, and 1440px showed no horizontal overflow; both authentication images loaded. A protected catalog deep link redirected an unauthenticated session to `/login` when the expected API 401 was simulated. The Google sign-in button and mobile/desktop layouts rendered.
 - User subsequently confirmed that live Google login testing succeeded, including the account selection behavior. Production deployment cookie/CORS settings and deployment-owner acceptance remain to be confirmed; keep Sprint 3 in review until those checks are complete.
+
+## Sprint 4 — implementation in review
+- Restored the five booking-schema migration sources and added the PostgreSQL append-only migration for booking status events. All 15 migrations, including `000001`–`000006`, were applied only to `petak_sprint4_test`; the main `petak` database was not migrated or reset.
+- Implemented authenticated availability and calendar endpoints, server-side booking policy checks, pending submission, owner-only history/detail/document download, idempotency fingerprints, random private PDF storage names, MIME/signature checks, and safe cleanup on failed writes.
+- Added responsive calendar, availability detail, three-step booking wizard, confirmation, history, and detail routes. The UI refreshes availability on a 30-second interval/focus and presents server conflicts as validation feedback.
+- Latest verification is recorded in the session handoff: backend suite **38 passed/283 assertions, 0 skipped**; focused PostgreSQL suite **5 passed/6 assertions**; Pint, frontend build, lint, and `git diff --check` pass. No tests or migrations targeted `petak`.
+- Chromium integration against the real Laravel API and isolated PostgreSQL database passed at 402px and 1280px: keyboard calendar navigation, booking wizard, closure conflict, conflict recovery, successful submission, history, and detail all worked without horizontal overflow. Keep Sprint 4 `IN_REVIEW` until the broader Firefox/Safari coverage under NFR-007 is verified or explicitly blocked.
 
 ## Vertical-slice work item template
 - **Requirement:** FR/EX IDs, owner, linked Figma node.
