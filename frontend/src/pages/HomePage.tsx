@@ -12,8 +12,8 @@ import type { HealthResponse } from '../types/api';
 
 const shortcuts = [
   { title: 'Peta Fasilitas', href: '/app/map', icon: mapIcon },
-  { title: 'Kalender', href: '/app/calendar', icon: calendarIcon },
-  { title: 'Peminjaman', href: '/app/bookings/new', icon: documentIcon },
+  { title: 'Kalender Kegiatan', href: '/app/calendar', icon: calendarIcon },
+  { title: 'Peminjaman Fasilitas', href: '/app/bookings/new', icon: documentIcon },
 ];
 
 export function HomePage() {
