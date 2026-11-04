@@ -67,7 +67,7 @@ export function FacilitiesPage() {
       <header className="facility-page__header">
         <div>
           <p className="eyebrow">Katalog fasilitas</p>
-          <h1>Temukan fasilitas kampus</h1>
+          <h1>Temukan Fasilitas Kampus</h1>
         </div>
         <div className="facility-page__controls">
           <SearchBar

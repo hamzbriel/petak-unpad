@@ -104,7 +104,7 @@ export function BookingHistoryPage() {
     <div className="booking-page">
       <header className="booking-page__header">
         <p className="eyebrow">Aktivitas akun</p>
-        <h1>Riwayat peminjaman</h1>
+        <h1>Riwayat Peminjaman</h1>
       </header>
       {loading && <LoadingState label="Memuat riwayat..." />}
       {error && <ErrorState message={error} onRetry={() => setRevision((value) => value + 1)} />}

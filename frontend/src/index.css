@@ -368,8 +368,8 @@ p {
 .shortcut-card__title {
   position: relative;
   z-index: 1;
-  max-width: 72px;
-  font-size: 11px;
+  max-width: 100px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 1.35;
 }
@@ -379,7 +379,7 @@ p {
   right: -9px;
   bottom: -16px;
   max-width: none;
-  transform: rotate(-12deg);
+  transform: rotate(-23deg);
 }
 
 .card {
@@ -1072,8 +1072,8 @@ p {
   }
 
   .shortcut-card__title {
-    max-width: 120px;
-    font-size: 14px;
+    max-width: 160px;
+    font-size: 18px;
   }
 }
 

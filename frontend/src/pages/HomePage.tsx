@@ -6,19 +6,28 @@ import documentIcon from '../assets/icons/document.svg';
 import mapIcon from '../assets/icons/map.svg';
 import searchIcon from '../assets/icons/search.svg';
 import { ActionLink, Card, EmptyState, ErrorState, LoadingState, StatusIndicator } from '../components/ui';
+import { useAuth } from '../features/auth/authContext';
 import { fetchHealth } from '../lib/api';
 import type { HealthResponse } from '../types/api';
 
 const shortcuts = [
-  { title: 'Peta fasilitas', href: '/app/map', icon: mapIcon },
+  { title: 'Peta Fasilitas', href: '/app/map', icon: mapIcon },
   { title: 'Kalender', href: '/app/calendar', icon: calendarIcon },
   { title: 'Peminjaman', href: '/app/bookings/new', icon: documentIcon },
 ];
 
 export function HomePage() {
+  const { status } = useAuth();
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthError, setHealthError] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const isAuthenticated = status === 'authenticated';
+  const facilityHref = isAuthenticated ? '/app/facilities' : '/login';
+  const facilityActionLabel = isAuthenticated ? 'Cari fasilitas kampus' : 'Masuk untuk mencari fasilitas kampus';
+  const exploreHref = isAuthenticated ? '/app/facilities' : '/login';
+  const exploreLabel = isAuthenticated ? 'Jelajahi fasilitas' : 'Masuk untuk menjelajah';
+  const heroLabel = isAuthenticated ? 'Lihat fasilitas kampus' : 'Masuk untuk melihat fasilitas';
+  const eventsLabel = isAuthenticated ? 'Lihat informasi kegiatan' : 'Masuk untuk melihat informasi';
 
   const acceptHealth = useCallback((result: HealthResponse) => {
     setHealth(result);
@@ -50,9 +59,9 @@ export function HomePage() {
   return (
     <div className="home-page">
       <div className="home-search-band">
-        <Link className="home-search-link" to="/login">
+        <Link className="home-search-link" to={facilityHref}>
           <img src={searchIcon} alt="" aria-hidden="true" />
-          <span>Masuk untuk mencari fasilitas kampus</span>
+          <span>{facilityActionLabel}</span>
         </Link>
       </div>
       <section className="home-intro" aria-labelledby="home-title">
@@ -65,8 +74,8 @@ export function HomePage() {
           </p>
         </div>
         <div className="home-intro__actions">
-          <ActionLink href="/login">
-            Masuk untuk menjelajah
+          <ActionLink href={exploreHref}>
+            {exploreLabel}
           </ActionLink>
           {isLoading ? (
             <LoadingState label="Memeriksa koneksi layanan..." />
@@ -78,7 +87,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <Link className="home-hero" to="/login">
+      <Link className="home-hero" to={facilityHref}>
         <img
           className="home-hero__image"
           src={auditoriumImage}
@@ -87,7 +96,7 @@ export function HomePage() {
         <span className="home-hero__scrim" aria-hidden="true" />
         <span className="home-hero__content">
           <span className="home-hero__title">Temukan ruang yang tepat untuk kegiatanmu</span>
-          <span className="home-hero__link">Masuk untuk melihat fasilitas</span>
+          <span className="home-hero__link">{heroLabel}</span>
         </span>
       </Link>
 
@@ -112,7 +121,7 @@ export function HomePage() {
         <div className="section-heading">
           <div>
             <p className="eyebrow">Informasi kampus</p>
-            <h2 id="events-heading">Kegiatan terdekat</h2>
+            <h2 id="events-heading">Kegiatan Terdekat</h2>
           </div>
         </div>
         <Card className="home-empty-card">
@@ -120,8 +129,8 @@ export function HomePage() {
             title="Belum ada kegiatan untuk ditampilkan"
             description="Informasi kegiatan akan muncul setelah layanan katalog terhubung. Tidak ada data contoh yang ditampilkan."
             action={
-              <ActionLink href="/login" variant="outline">
-                Masuk untuk melihat informasi
+              <ActionLink href={isAuthenticated ? '/app/calendar' : '/login'} variant="outline">
+                {eventsLabel}
               </ActionLink>
             }
           />
