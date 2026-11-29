@@ -457,7 +457,7 @@ export function BookingWizardPage() {
         <p>Langkah {step} dari 3 · <strong>{['Info Kegiatan', 'Jadwal & Dokumen', 'Review'][step - 1]}</strong></p>
       </header>
 
-      <form className="booking-layout" onSubmit={handleSubmit} noValidate>
+      <form className={`booking-layout booking-layout--step-${step}`} onSubmit={handleSubmit} noValidate>
         <div className="booking-form">
           {step === 1 && (
             <section className="booking-step" aria-labelledby="booking-step-activity">

@@ -55,6 +55,10 @@
   align-items: start;
 }
 
+.booking-layout--step-1 {
+  gap: var(--space-6);
+}
+
 .booking-form,
 .booking-step {
   display: flex;
@@ -291,10 +295,21 @@
 }
 
 .booking-review__facility {
-  padding: var(--space-5);
+  padding: var(--space-6);
   border: 0;
   background: #ffe2ae;
   box-shadow: none;
+}
+
+.booking-review__facility > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.booking-review__facility p {
+  margin: 0;
+  line-height: 1.5;
 }
 
 .booking-review__details {
@@ -553,8 +568,18 @@
     grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
   }
 
+  .booking-layout--step-2 {
+    column-gap: var(--space-6);
+  }
+
   .booking-page__header h1 {
     font-size: 28px;
+  }
+}
+
+@media (max-width: 767px) {
+  .booking-layout--step-1 .booking-summary {
+    margin-top: var(--space-3);
   }
 }
 
