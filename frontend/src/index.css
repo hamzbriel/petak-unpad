@@ -909,7 +909,7 @@ p {
 
 .faculty-card__name {
   font-family: var(--font-display);
-  font-size: 11px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.2;
 }
