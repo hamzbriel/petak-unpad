@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AdminController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\AvailabilityController;
 use App\Http\Controllers\Api\V1\BookingController;
@@ -26,5 +27,19 @@ Route::prefix('v1')->group(function () {
         Route::get('/bookings', [BookingController::class, 'index']);
         Route::get('/bookings/{booking}', [BookingController::class, 'show']);
         Route::get('/bookings/{booking}/document', [BookingController::class, 'document']);
+        Route::get('/bookings/{booking}/document/preview', [BookingController::class, 'documentPreview']);
+
+        Route::middleware(['role:SARPRAS_ADMIN'])->prefix('admin')->group(function () {
+            Route::get('/overview', [AdminController::class, 'overview']);
+            Route::get('/bookings', [AdminController::class, 'bookings']);
+            Route::get('/bookings/{booking}', [AdminController::class, 'show']);
+            Route::get('/bookings/{booking}/document', [AdminController::class, 'document']);
+            Route::get('/bookings/{booking}/document/preview', [AdminController::class, 'documentPreview']);
+            Route::post('/bookings/{booking}/approve', [AdminController::class, 'approve']);
+            Route::post('/bookings/{booking}/reject', [AdminController::class, 'reject']);
+            Route::get('/closures', [AdminController::class, 'closures']);
+            Route::post('/closures', [AdminController::class, 'createClosure']);
+            Route::post('/closures/{closure}/cancel', [AdminController::class, 'cancelClosure']);
+        });
     });
 });

@@ -12,6 +12,7 @@ import { PlaceholderPage } from './pages/PlaceholderPage';
 import { CalendarPage } from './pages/CalendarPage';
 import { BookingWizardPage } from './pages/BookingWizardPage';
 import { BookingDetailPage, BookingHistoryPage, BookingSubmittedPage } from './pages/BookingPages';
+import { AdminBookingDetailPage, AdminBookingsPage, AdminClosuresPage, AdminDashboardPage } from './pages/AdminPages';
 
 function App() {
   return (
@@ -74,36 +75,9 @@ function App() {
                 }
               />
               <Route element={<RequireRole role="SARPRAS_ADMIN" />}>
-                <Route
-                  path="admin"
-                  element={
-                    <PlaceholderPage
-                      title="Dashboard Sarpras"
-                      description="Dashboard memerlukan endpoint administrasi pada sprint berikutnya."
-                      status="Direncanakan"
-                    />
-                  }
-                />
-                <Route
-                  path="admin/bookings"
-                  element={
-                    <PlaceholderPage
-                      title="Antrean peminjaman"
-                      description="Antrean admin memerlukan API booking."
-                      status="Direncanakan"
-                    />
-                  }
-                />
-                <Route
-                  path="admin/bookings/:bookingId"
-                  element={
-                    <PlaceholderPage
-                      title="Tinjau peminjaman"
-                      description="Tinjauan dokumen dan keputusan admin belum tersedia."
-                      status="Direncanakan"
-                    />
-                  }
-                />
+                <Route path="admin" element={<AdminDashboardPage />} />
+                <Route path="admin/bookings" element={<AdminBookingsPage />} />
+                <Route path="admin/bookings/:bookingId" element={<AdminBookingDetailPage />} />
                 <Route
                   path="admin/facilities"
                   element={
@@ -114,16 +88,7 @@ function App() {
                     />
                   }
                 />
-                <Route
-                  path="admin/closures"
-                  element={
-                    <PlaceholderPage
-                      title="Jadwal penutupan"
-                      description="Pengelolaan penutupan fasilitas membutuhkan API admin."
-                      status="Direncanakan"
-                    />
-                  }
-                />
+                <Route path="admin/closures" element={<AdminClosuresPage />} />
               </Route>
             </Route>
             <Route

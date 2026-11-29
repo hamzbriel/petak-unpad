@@ -43,6 +43,9 @@ class Booking extends Model
         'idempotency_key',
         'request_fingerprint',
         'submitted_at',
+        'reviewed_by',
+        'reviewed_at',
+        'rejection_reason',
     ];
 
     protected $hidden = [
@@ -58,6 +61,7 @@ class Booking extends Model
             'starts_at' => 'immutable_datetime',
             'ends_at' => 'immutable_datetime',
             'submitted_at' => 'immutable_datetime',
+            'reviewed_at' => 'immutable_datetime',
         ];
     }
 

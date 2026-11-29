@@ -171,3 +171,32 @@ export interface PaginatedResponse<T> {
     total: number;
   };
 }
+
+export interface AdminOverview {
+  pending: number;
+  approved: number;
+  rejected: number;
+  active_closures: number;
+}
+
+export interface AdminBookingSummary extends BookingSummary {
+  organizer: string;
+}
+
+export interface AdminBookingDetail extends Booking {
+  organizer: string;
+  submitter: { id: number; name: string } | null;
+  reviewed_by: number | null;
+  reviewed_at: string | null;
+  rejection_reason: string | null;
+}
+
+export interface FacilityClosure {
+  id: string;
+  facility_id: string;
+  facility_name?: string;
+  starts_at: string;
+  ends_at: string;
+  reason: string;
+  cancelled_at: string | null;
+}

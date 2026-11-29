@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
@@ -262,6 +263,40 @@ class BookingController extends Controller
 
         return $disk->download($document->storage_path, $document->original_filename, [
             'Content-Type' => 'application/pdf',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    public function documentPreview(Request $request, string $booking): StreamedResponse
+    {
+        $bookingModel = $this->ownedBooking($request, $booking)->with('document')->firstOrFail();
+        $document = $bookingModel->document;
+
+        if (! $document || $document->storage_disk !== 'local') {
+            abort(404);
+        }
+
+        $stream = Storage::disk('local')->readStream($document->storage_path);
+        if (! is_resource($stream)) {
+            abort(404);
+        }
+
+        $filename = $document->original_filename;
+        $fallback = Str::ascii($filename);
+        $disposition = HeaderUtils::makeDisposition(
+            HeaderUtils::DISPOSITION_INLINE,
+            $filename,
+            $fallback !== '' ? $fallback : 'document.pdf'
+        );
+
+        return response()->stream(static function () use ($stream): void {
+            fpassthru($stream);
+            fclose($stream);
+        }, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => $disposition,
+            'Cache-Control' => 'private, no-store, max-age=0',
+            'Pragma' => 'no-cache',
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }
