@@ -40,6 +40,7 @@ Availability responses include `facility_id`, `facility_name`, `timezone: "Asia/
 | GET | `/api/v1/bookings/{id}` | Booking detail + status events, own only |
 | POST | `/api/v1/bookings/{id}/cancel` | Planned for Sprint 6: optional `reason`; own, before start, only pending/approved |
 | GET | `/api/v1/bookings/{id}/document` | authorized PDF download/stream |
+| GET | `/api/v1/bookings/{id}/document/preview` | owner-authorized inline PDF preview |
 | GET | `/api/v1/bookings/{id}/ticket.pdf` | Planned for Sprint 6: only approved booking; authenticated download |
 
 ### Create booking request
@@ -74,12 +75,20 @@ The ticket example is illustrative. Issued numbers use `PTK-<UTC date>-<random s
 | GET | `/api/v1/admin/overview` | counts within assigned facilities |
 | GET | `/api/v1/admin/bookings` | list assigned facility bookings, filter status/date |
 | GET | `/api/v1/admin/bookings/{id}` | detail incl. secure document |
+| GET | `/api/v1/admin/bookings/{id}/document/preview` | inline PDF preview, assigned facilities only |
 | POST | `/api/v1/admin/bookings/{id}/approve` | approves pending atomically, 409 conflict |
 | POST | `/api/v1/admin/bookings/{id}/reject` | `{reason}` 10–500 |
 | POST | `/api/v1/admin/facilities` | create facility in allowed scope |
 | PATCH | `/api/v1/admin/facilities/{id}` | update catalog, no destructive delete |
 | POST | `/api/v1/admin/closures` | `{facility_id,starts_at,ends_at,reason}` |
 | POST | `/api/v1/admin/closures/{id}/cancel` | revoke closure with audit |
+
+### Sprint 5 implemented behavior
+- `GET /admin/bookings` and `GET /admin/bookings/{id}` are restricted to assigned facilities. Out-of-scope and ordinary-user requests return 403/404 as applicable.
+- `POST /admin/bookings/{id}/approve` locks the booking and facility, rechecks PENDING state and active occupancy, and creates a BOOKING occupancy block plus ticket verification in one transaction. `23P01`/overlap/conflict responses return 409 `BOOKING_CONFLICT`.
+- `POST /admin/bookings/{id}/reject` requires `reason` with 10–500 characters and appends the rejection event and audit record.
+- Closure create/cancel endpoints use scoped admin authorization, conflict-aware occupancy blocks, and audit records. A closure may not overlap an approved booking or active closure.
+- User and admin document previews stream the private PDF inline after the same ownership/facility-scope checks as downloads. Responses disable caching and set `X-Content-Type-Options: nosniff`.
 
 ## QR verifier
 `GET /api/v1/public/tickets/verify/{opaque_token}` (rate-limited; no auth) → limited `{valid,status,facility_name,title,starts_at,ends_at}` or generic invalid, no user's NPM/email/phone/proposal. Never expose token hash. Must validate approved status and token not revoked.

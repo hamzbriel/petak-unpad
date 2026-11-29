@@ -1,3 +1,31 @@
+# Sprint 5 handoff — admin review and approval
+
+## Status
+**IN_REVIEW.** Backend and build/lint gates pass against the isolated `petak_sprint4_test` PostgreSQL database. Authenticated Chromium admin walkthrough is blocked because no Google test tenancy/admin session was available; anonymous `/admin` redirect and login shell were verified.
+
+## Delivered
+- Scoped Sarpras overview, queue, detail, and private document APIs.
+- Atomic booking approval and rejection with PENDING state locking, rejection reason validation, occupancy insertion, status events, ticket verification records, and audit logs.
+- Closure list/create/cancel APIs with scope checks and active occupancy deactivation.
+- React admin dashboard, queue filters, detail review, approval/rejection dialogs, document download, closure management, and feedback states.
+- Cross-day closure cards now display both dates. User and admin booking details provide authorized inline PDF previews while keeping download actions available.
+- Private preview routes: `/api/v1/bookings/{id}/document/preview` (owner only) and `/api/v1/admin/bookings/{id}/document/preview` (admin facility scope only); responses are inline, no-store, and `nosniff`.
+
+## Verification
+- PostgreSQL full backend suite: **47 passed, 526 assertions**.
+- Sprint 5 feature tests: **8 passed**, including admin preview scope and inline response. User/admin preview tests are covered in the booking and review API suites.
+- `vendor/bin/pint --test`: passed.
+- `npm run lint`: passed.
+- `npm run build`: passed.
+- `git diff --check`: passed.
+- Chromium against the configured SPA/backend origins: `/admin` anonymous access redirected to `/login`; CORS was correct for `localhost`, and no mock API was used.
+- Authenticated admin approve/reject/closure browser walkthrough: **BLOCKED** pending a testable active Sarpras Google session.
+
+## Next actions
+1. Run authenticated Chromium and Firefox/Safari review flows with an isolated Sarpras test account.
+2. Add a real 20-round two-admin concurrent approval test or provision a dedicated test runner that opens two PostgreSQL transactions.
+3. Complete deployment-owner verification for admin provisioning and Google test tenancy.
+
 # Sprint 4 handoff — availability and booking
 
 ## Status

@@ -1,5 +1,16 @@
 # Documentation change log
 
+## 2026-11-30 — Closure date range and private PDF preview
+- Closure rows now show both start and end dates when a closure crosses calendar days.
+- Added authenticated inline preview for uploaded PDFs in user booking details and admin review, retaining the existing download action.
+- Preview endpoints enforce owner/admin facility scope and send private no-cache and `nosniff` headers; automated coverage verifies inline content and authorization boundaries.
+
+## 2026-11-29 — Sprint 5 admin review and approval
+- Added scoped Sarpras queue/detail/document APIs, atomic approve/reject decisions, rejection reasons, booking review fields, and audit/ticket verification records.
+- Added transactional closure creation/cancellation and active occupancy integration; approval rechecks approved and closure blocks inside the booking/facility lock.
+- Added the admin dashboard, queue, detail, confirmation dialogs, document download, and closure management views with loading/empty/error/conflict feedback.
+- PostgreSQL test database verification reports 46 passing tests and 510 assertions, including Sprint 5 scope/state/closure/audit cases and existing occupancy append-only constraints.
+
 ## 2026-10-29 — Sprint 4 availability and booking foundation
 - Added the physical booking, private-document, status-event, closure, and occupancy-block migrations; PostgreSQL enforces active interval overlap and status-event append-only behavior.
 - Documented authenticated calendar/availability APIs and pending-only booking submission, including idempotency, PDF validation/storage, and current Sprint 5/6 lifecycle boundaries.
