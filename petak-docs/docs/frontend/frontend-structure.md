@@ -34,6 +34,11 @@ frontend/src/
 - Form booking step 1/2/3 state persists during navigation; new booking auto-scrolls to first error.
 - Reusable cards/components implement Figma tokens, not stock theme.
 
+## Facility catalog navigation
+- `/app/facilities` first renders the ordered faculty catalog from `GET /api/v1/faculties`.
+- Selecting a faculty uses `?faculty_id=<uuid>` and loads its facilities with `GET /api/v1/facilities?faculty_id=...`.
+- All 18 faculty categories remain visible when empty; the current seeded facilities are categorized under `Umum`, with FMIPA containing the initial dummy facilities.
+
 ## Sprint 1 foundation delivered
 - `frontend/src/App.tsx` defines the documented public, `/app/*`, and `/admin/*` paths. Feature routes outside the visual-shell scope are labeled placeholders and do not display mock records.
 - `frontend/src/components/AppShell.tsx` provides the responsive header, mobile bottom navigation, tablet navigation, and desktop sidebar.

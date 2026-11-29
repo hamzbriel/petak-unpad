@@ -6,9 +6,10 @@ Catalog and booking PKs are UUID (`gen_random_uuid()`); the existing `users.id` 
 
 | Table | Core columns | Constraints/meaning |
 |---|---|---|
+| `faculties` | `id`, `code` unique, `name`, `color`, `secondary_color`, `sort_order`, `is_active` | Ordered faculty catalog; empty categories are valid and colors are presentation tokens |
 | `users` | `id`, `google_sub` unique, `email` unique, `display_name`, `campus_id` nullable, `phone` nullable, `role` enum `USER`/`SARPRAS_ADMIN`, `is_active` | NO password; `google_sub` stable identifier, email must be verified by login process |
 | `locations` | `id`, `name`, `building`, `address`, `latitude`, `longitude`, `is_active` | Coordinates nullable until accurately populated, never invent |
-| `facilities` | `id`, `location_id`, `name`, `slug` unique, `kind`, `description`, `capacity`, `condition`, `status` `ACTIVE`/`INACTIVE`, `bookable`, `opens_at`, `closes_at`, `min_duration_minutes`, `max_duration_minutes`, `lead_hours`, `horizon_days` | capacity>0; hours configurable; no hard delete referenced |
+| `facilities` | `id`, `faculty_id` nullable, `location_id`, `name`, `slug` unique, `kind`, `description`, `capacity`, `condition`, `status` `ACTIVE`/`INACTIVE`, `bookable`, `opens_at`, `closes_at`, `min_duration_minutes`, `max_duration_minutes`, `lead_hours`, `horizon_days` | capacity>0; hours configurable; no hard delete referenced; faculty groups the catalog before physical location detail |
 | `facility_amenities` | `facility_id`, `amenity_id` | M:N with `amenities` |
 | `amenities` | `id`, `key` unique, `label` | A/C, projector, etc are facility properties, not movable inventory |
 | `facility_images` | `id`, `facility_id`, `path`, `alt_text`, `sort_order` | Storage path private/public based on approved asset type |
@@ -24,6 +25,7 @@ Catalog and booking PKs are UUID (`gen_random_uuid()`); the existing `users.id` 
 ## Important indexes
 - `bookings(user_id, created_at DESC)`, `bookings(facility_id, starts_at)`, `(status, created_at)`, unique `(user_id,idempotency_key)`; PostgreSQL permits multiple `NULL` idempotency keys.
 - `facilities(location_id,status,bookable)`, full-text/ILIKE index as needed; GiST indexing for overlapping approved ranges.
+- `facilities(faculty_id,status,bookable)` for faculty-first catalog filtering.
 - `booking_status_events(booking_id,created_at,id)`; closures facility/time.
 
 ## Anti-overlap constraints
@@ -32,7 +34,7 @@ Use PostgreSQL `btree_gist` and the `occupancy_blocks` table as the canonical so
 **Canonical occupancy model:** `occupancy_blocks` has `facility_id`, `source_type` (`BOOKING`/`CLOSURE`), nullable unique source FKs, timestamps, `active`, and a generated `slot` (`tstzrange`). PostgreSQL uses `EXCLUDE USING gist (facility_id WITH =, slot WITH &&) WHERE (active)`, `CHECK (starts_at < ends_at)`, and a source/FK consistency check. The migration enables `btree_gist`. Sprint 4 creates no occupancy block for PENDING bookings; active closure/approved blocks are the calendar's source. Approval/cancellation lifecycle is Sprint 5/6 work. Completed bookings retain historical active blocks; only revoked/cancelled occupancy becomes inactive.
 
 ## Relationships
-User 1:N Booking; Facility 1:N Booking; Location 1:N Facility; Booking 1:N StatusEvent; Booking N:1 Document; Facility N:M AdminUser; Facility 1:N Closure; Booking 0..1 Verification; Booking/Closure → OccupancyBlock 0..1 (active when applicable).
+User 1:N Booking; Faculty 1:N Facility; Facility 1:N Booking; Location 1:N Facility; Booking 1:N StatusEvent; Booking N:1 Document; Facility N:M AdminUser; Facility 1:N Closure; Booking 0..1 Verification; Booking/Closure → OccupancyBlock 0..1 (active when applicable).
 
 ## Clarification versus legacy ERD
 Legacy `jadwal_fasilitas` + `peminjaman.id_jadwal` duplicates time data. Replace with bookings/closures + occupancy blocks as authoritative schedule; calendar is computed read model. `status_ketersediaan` should not be permanently stored on facility because it depends on time queried. Added tables support history, notifications, documents and scoped approval.

@@ -19,8 +19,9 @@ The OAuth redirect and callback use Laravel web/session routes, not JSON API rou
 ## Facilities / map / availability
 | Method | Path | Query/body |
 |---|---|---|
-| GET | `/api/v1/facilities` | `search,location_id,capacity_min,amenity_ids[],page,per_page` |
-| GET | `/api/v1/facilities/{id}` | detail, images, amenities, location |
+| GET | `/api/v1/faculties` | active faculty categories with `facilities_count`, `color`, `secondary_color`, and `sort_order` |
+| GET | `/api/v1/facilities` | `search,faculty_id,location_id,capacity_min,amenity_ids[],page,per_page` |
+| GET | `/api/v1/facilities/{id}` | detail, faculty, images, amenities, location |
 | GET | `/api/v1/locations` | locations with correct lat/lng |
 | GET | `/api/v1/facilities/{id}/availability` | Required ISO 8601 `start_at,end_at` (UTC); maximum 31 days; returns operating hours, active blocked intervals, and a pending count |
 | GET | `/api/v1/calendar` | Required ISO 8601 `start_at,end_at`, optional `facility_id`; maximum 31 days; active occupancy events only, without private submitter details |
