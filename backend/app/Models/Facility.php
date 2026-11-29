@@ -18,6 +18,7 @@ class Facility extends Model
 
     protected $fillable = [
         'id',
+        'faculty_id',
         'location_id',
         'name',
         'slug',
@@ -47,6 +48,11 @@ class Facility extends Model
     public function location(): BelongsTo
     {
         return $this->belongsTo(Location::class);
+    }
+
+    public function faculty(): BelongsTo
+    {
+        return $this->belongsTo(Faculty::class);
     }
 
     public function amenities(): BelongsToMany

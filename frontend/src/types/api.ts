@@ -29,6 +29,17 @@ export interface FacilityLocation {
   facilities_count?: number;
 }
 
+export interface Faculty {
+  id: string;
+  code: string;
+  name: string;
+  color: string;
+  secondary_color: string;
+  sort_order: number;
+  is_active: boolean;
+  facilities_count?: number;
+}
+
 export interface Facility {
   id: string;
   name: string;
@@ -45,7 +56,9 @@ export interface Facility {
   max_duration_minutes?: number;
   lead_hours?: number;
   horizon_days?: number;
+  faculty_id?: string | null;
   location_id?: string;
+  faculty?: Faculty | null;
   location?: FacilityLocation | null;
   amenities: Amenity[];
   images: FacilityImage[];
@@ -62,6 +75,10 @@ export interface FacilitiesApiResponse {
 
 export interface LocationsApiResponse {
   data: FacilityLocation[];
+}
+
+export interface FacultiesApiResponse {
+  data: Faculty[];
 }
 
 export interface AvailabilityInterval {

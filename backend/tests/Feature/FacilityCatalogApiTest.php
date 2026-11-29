@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Faculty;
 use App\Models\User;
 use Database\Seeders\FacilityCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -30,6 +31,40 @@ class FacilityCatalogApiTest extends TestCase
             ]);
     }
 
+    public function test_faculties_endpoint_returns_empty_categories_and_catalog_counts(): void
+    {
+        $this->seed(FacilityCatalogSeeder::class);
+
+        $response = $this->actingAs(User::factory()->create(['is_active' => true]))
+            ->getJson('/api/v1/faculties');
+
+        $response->assertOk()
+            ->assertJsonCount(18, 'data')
+            ->assertJsonStructure([
+                'data' => [
+                    '*' => [
+                        'id',
+                        'code',
+                        'name',
+                        'color',
+                        'secondary_color',
+                        'sort_order',
+                        'is_active',
+                        'facilities_count',
+                    ],
+                ],
+            ]);
+
+        $this->assertSame(
+            4,
+            $response->json('data.'.collect($response->json('data'))->search(fn (array $faculty) => $faculty['code'] === 'UMUM').'.facilities_count'),
+        );
+        $this->assertSame(
+            3,
+            $response->json('data.'.collect($response->json('data'))->search(fn (array $faculty) => $faculty['code'] === 'FMIPA').'.facilities_count'),
+        );
+    }
+
     public function test_facilities_endpoint_returns_catalog_with_metadata(): void
     {
         $this->seed(FacilityCatalogSeeder::class);
@@ -38,7 +73,7 @@ class FacilityCatalogApiTest extends TestCase
             ->getJson('/api/v1/facilities?page=1&per_page=20');
 
         $response->assertOk()
-            ->assertJsonPath('meta.total', 4)
+            ->assertJsonPath('meta.total', 7)
             ->assertJsonStructure([
                 'data' => [
                     '*' => [
@@ -47,6 +82,7 @@ class FacilityCatalogApiTest extends TestCase
                         'kind',
                         'capacity',
                         'status',
+                        'faculty',
                         'location',
                         'amenities',
                         'images',
@@ -58,5 +94,11 @@ class FacilityCatalogApiTest extends TestCase
                     'total',
                 ],
             ]);
+
+        $fmipa = Faculty::query()->where('code', 'FMIPA')->firstOrFail();
+        $this->actingAs(User::factory()->create(['is_active' => true]))
+            ->getJson('/api/v1/facilities?faculty_id='.$fmipa->id)
+            ->assertOk()
+            ->assertJsonPath('meta.total', 3);
     }
 }

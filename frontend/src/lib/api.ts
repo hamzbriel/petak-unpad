@@ -6,6 +6,7 @@ import type {
   Booking,
   BookingSummary,
   HealthResponse,
+  FacultiesApiResponse,
   LocationsApiResponse,
   PaginatedResponse,
 } from '../types/api';
@@ -158,6 +159,10 @@ export async function fetchFacilities(params: Record<string, string | number | u
 
   const queryString = searchParams.toString();
   return requestJson<FacilitiesApiResponse>(`/facilities${queryString ? `?${queryString}` : ''}`);
+}
+
+export async function fetchFaculties(): Promise<FacultiesApiResponse> {
+  return requestJson<FacultiesApiResponse>('/faculties');
 }
 
 export async function fetchFacility(facilityId: string): Promise<{ data: Facility }> {

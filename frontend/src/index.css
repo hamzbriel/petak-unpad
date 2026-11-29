@@ -700,6 +700,129 @@ p {
   padding: var(--space-6);
 }
 
+.facility-page--faculty-index {
+  gap: var(--space-6);
+  padding-top: 0;
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.facility-discovery-hero {
+  position: relative;
+  display: flex;
+  min-height: 256px;
+  overflow: hidden;
+  align-items: flex-end;
+  margin: 0 -0px;
+  background: var(--color-brand-primary);
+}
+
+.facility-discovery-hero > img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  object-position: center 42%;
+}
+
+.facility-discovery-hero__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(251 164 36 / 4%) 18%, rgb(251 164 36 / 85%) 100%);
+}
+
+.facility-discovery-hero__search {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 0 24px 24px;
+}
+
+.facility-discovery-hero__search .search-bar {
+  min-height: 48px;
+  border: 0;
+  border-radius: var(--radius-card);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 8%);
+}
+
+.smart-recommendation,
+.faculty-selection {
+  padding: 0 24px;
+}
+
+.smart-recommendation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.smart-recommendation h1,
+.faculty-selection h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.smart-recommendation__controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px;
+  gap: 8px;
+  padding: 8px;
+  border-radius: var(--radius-card);
+  background: var(--color-brand-primary);
+}
+
+.smart-recommendation__controls label {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--color-surface);
+}
+
+.smart-recommendation__controls label span {
+  padding-top: 3px;
+  font-size: 10px;
+  line-height: 1;
+}
+
+.smart-recommendation__controls input {
+  width: 100%;
+  min-width: 0;
+  min-height: 27px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 11px;
+  outline: 0;
+}
+
+.smart-recommendation__controls button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.faculty-selection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.faculty-selection .faculty-grid {
+  padding-bottom: var(--space-2);
+}
+
 .facility-page__header {
   display: flex;
   flex-direction: column;
@@ -715,10 +838,123 @@ p {
   line-height: 1.2;
 }
 
+.facility-page__header > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.facility-page__intro {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.facility-page__back {
+  width: fit-content;
+  color: #7a4a00;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
 .facility-page__controls {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+}
+
+.faculty-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 14px;
+}
+
+.faculty-card {
+  position: relative;
+  display: flex;
+  min-height: 60px;
+  overflow: hidden;
+  align-items: stretch;
+  justify-content: space-between;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #ffd66f, #f8ad28);
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: none;
+  transition: filter 160ms ease, transform 160ms ease;
+}
+
+.faculty-card:hover {
+  transform: translateY(-2px);
+  filter: saturate(1.08);
+}
+
+.faculty-card__accent {
+  display: none;
+}
+
+.faculty-card__content {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 10px 12px;
+}
+
+.faculty-card__name {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.faculty-card__count {
+  display: none;
+}
+
+.faculty-card__logo {
+  position: absolute;
+  z-index: 2;
+  right: -17px;
+  bottom: -27px;
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+}
+
+.faculty-card__corner {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  width: 38px;
+  height: 38px;
+  background: var(--faculty-secondary-color);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%, 0 72%, 56% 0);
+}
+
+.faculty-card__corner::after {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 3px;
+  background: var(--faculty-color);
+  content: "";
+  clip-path: polygon(100% 0, 100% 100%, 0 100%, 0 72%, 56% 0);
+}
+
+.faculty-card--general .faculty-card__corner {
+  background: var(--faculty-color);
+}
+
+.faculty-card--general .faculty-card__corner::after {
+  inset: 0;
 }
 
 .facility-grid {
@@ -898,14 +1134,25 @@ p {
 .facility-detail__summary dl {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.facility-detail__summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+}
+
+.facility-detail__summary h2 {
   margin: 0;
 }
 
 .facility-detail__summary dl div {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 
 .facility-detail__summary dt {
@@ -916,6 +1163,7 @@ p {
 
 .facility-detail__summary dd {
   margin: 0;
+  line-height: 1.5;
   font-weight: 600;
 }
 
@@ -1075,6 +1323,15 @@ p {
     max-width: 160px;
     font-size: 18px;
   }
+
+  .faculty-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .facility-discovery-hero {
+    min-height: 300px;
+  }
 }
 
 @media (min-width: 768px) {
@@ -1164,6 +1421,19 @@ p {
     grid-template-columns: 220px minmax(0, 1fr);
     gap: var(--space-8);
     padding: 0 32px;
+  }
+
+  .faculty-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .facility-page--faculty-index {
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  .facility-discovery-hero {
+    border-radius: 0 0 var(--radius-panel) var(--radius-panel);
   }
 
   .app-sidebar {

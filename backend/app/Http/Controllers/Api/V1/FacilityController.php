@@ -13,6 +13,7 @@ class FacilityController
         $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
             'location_id' => ['nullable', 'uuid'],
+            'faculty_id' => ['nullable', 'uuid'],
             'capacity_min' => ['nullable', 'integer', 'min:1'],
             'amenity_ids' => ['nullable', 'array'],
             'amenity_ids.*' => ['uuid'],
@@ -21,7 +22,7 @@ class FacilityController
         ]);
 
         $query = Facility::query()
-            ->with(['location', 'images' => fn ($query) => $query->orderBy('sort_order')->orderBy('created_at'), 'amenities'])
+            ->with(['faculty', 'location', 'images' => fn ($query) => $query->orderBy('sort_order')->orderBy('created_at'), 'amenities'])
             ->where('status', 'ACTIVE')
             ->where('bookable', true);
 
@@ -36,6 +37,10 @@ class FacilityController
 
         if ($request->filled('location_id')) {
             $query->where('location_id', $request->string('location_id'));
+        }
+
+        if ($request->filled('faculty_id')) {
+            $query->where('faculty_id', $request->string('faculty_id'));
         }
 
         if ($request->filled('capacity_min')) {
@@ -63,7 +68,7 @@ class FacilityController
     public function show(string $facility): JsonResponse
     {
         $facilityModel = Facility::query()
-            ->with(['location', 'images' => fn ($query) => $query->orderBy('sort_order')->orderBy('created_at'), 'amenities'])
+            ->with(['faculty', 'location', 'images' => fn ($query) => $query->orderBy('sort_order')->orderBy('created_at'), 'amenities'])
             ->where('status', 'ACTIVE')
             ->findOrFail($facility);
 

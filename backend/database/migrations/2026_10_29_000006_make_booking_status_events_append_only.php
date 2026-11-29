@@ -22,6 +22,9 @@ return new class extends Migration
             $$
             SQL);
         DB::unprepared(<<<'SQL'
+            DROP TRIGGER IF EXISTS booking_status_events_append_only ON booking_status_events
+            SQL);
+        DB::unprepared(<<<'SQL'
             CREATE TRIGGER booking_status_events_append_only
             BEFORE UPDATE OR DELETE ON booking_status_events
             FOR EACH ROW EXECUTE FUNCTION prevent_booking_status_event_mutation()
