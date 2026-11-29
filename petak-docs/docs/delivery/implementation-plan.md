@@ -9,7 +9,7 @@ Track status: `NOT_STARTED` → `IN_PROGRESS` → `IN_REVIEW` → `DONE`, only D
 | 2 | Catalog & DB | Migrations facilities/locations/amenities/images/users; seed synthetic facilities; facility API; lists/details/map | FR-002/003, ownership tests; no invented coordinates | DONE |
 | 3 | Google auth | OIDC callback, domain+verified email gate, roles, session, protected route, admin scope | FR-001 + security cases | IN_REVIEW |
 | 4 | Availability & booking | Occupancy constraint; calendar; form wizard; private PDF; idempotency; pending status | FR-004/005, validation+concurrency tests | IN_REVIEW |
-| 5 | Admin review | Admin dashboard shell, scoped queues, approve/reject, closure block, audit events | FR-007, EX-002, 2-admin race test | NOT_STARTED |
+| 5 | Admin review | Admin dashboard shell, scoped queues, approve/reject, closure block, audit events | FR-007, EX-002, 2-admin race test | IN_REVIEW |
 | 6 | History & tickets | status history, cancellations, notifications, e-ticket PDF QR verification | FR-008, EX-001/003/004 integration & privacy | NOT_STARTED |
 | 7 | Enhancement | Recommendations, summary dashboard, UX optimization | FR-006/009, performance and usability tests | NOT_STARTED |
 | 8 | Release | Staging end-to-end, backups, release docs, deployment and handoff | Must-case PASS, no high severity defects | NOT_STARTED |

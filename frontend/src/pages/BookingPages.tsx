@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Button, Card, EmptyState, ErrorState, LoadingState, StatusIndicator } from '../components/ui';
-import { ApiError, downloadBookingDocument, fetchBooking, fetchBookings } from '../lib/api';
+import { PdfDocumentPreview } from '../components/PdfDocumentPreview';
+import { ApiError, downloadBookingDocument, fetchBooking, fetchBookings, previewBookingDocument } from '../lib/api';
 import { formatJakartaDate, formatJakartaTime } from '../lib/jakartaTime';
 import type { Booking, BookingStatus, BookingSummary } from '../types/api';
 import '../features/bookings/bookings.css';
@@ -338,9 +339,12 @@ export function BookingDetailPage() {
         {booking.document_name && (
           <div className="booking-detail__document">
             <span>Dokumen: <strong>{booking.document_name}</strong></span>
-            <Button variant="outline" onClick={() => void handleDocumentDownload()} disabled={downloading}>
-              {downloading ? 'Mengunduh...' : 'Unduh dokumen'}
-            </Button>
+            <div className="booking-detail__document-actions">
+              <PdfDocumentPreview filename={booking.document_name} loadDocument={() => previewBookingDocument(booking.id)} />
+              <Button variant="outline" onClick={() => void handleDocumentDownload()} disabled={downloading}>
+                {downloading ? 'Mengunduh...' : 'Unduh dokumen'}
+              </Button>
+            </div>
           </div>
         )}
         {documentError && <p className="booking-form__message" role="alert">{documentError}</p>}

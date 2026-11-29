@@ -9,6 +9,10 @@ import type {
   FacultiesApiResponse,
   LocationsApiResponse,
   PaginatedResponse,
+  AdminOverview,
+  AdminBookingSummary,
+  AdminBookingDetail,
+  FacilityClosure,
 } from '../types/api';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
@@ -215,22 +219,11 @@ export async function fetchBooking(bookingId: string): Promise<{ data: Booking }
 }
 
 export async function downloadBookingDocument(bookingId: string): Promise<Blob> {
-  const url = `${API_BASE_URL}/bookings/${encodeURIComponent(bookingId)}/document`;
-  const response = await fetch(url, {
-    credentials: 'include',
-    headers: { Accept: 'application/pdf, application/json' },
-  });
+  return fetchPrivatePdf(`/bookings/${encodeURIComponent(bookingId)}/document`);
+}
 
-  if (!response.ok) {
-    if (response.status === 401) {
-      window.dispatchEvent(new Event('petak:session-expired'));
-    }
-
-    const errorPayload: unknown = await response.json().catch(() => null);
-    throw parseApiError(errorPayload, response.status);
-  }
-
-  return response.blob();
+export async function previewBookingDocument(bookingId: string): Promise<Blob> {
+  return fetchPrivatePdf(`/bookings/${encodeURIComponent(bookingId)}/document/preview`);
 }
 
 export async function fetchCurrentUser(): Promise<CurrentUser> {
@@ -246,6 +239,83 @@ export async function logoutUser(): Promise<void> {
       'X-XSRF-TOKEN': csrfToken,
     },
   });
+}
+
+async function adminMutation<T>(path: string, body: object = {}): Promise<T> {
+  const csrfToken = await ensureCsrfCookie();
+  return requestJson<T>(path, {
+    method: 'POST',
+    headers: {
+      'X-XSRF-TOKEN': csrfToken,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+  });
+}
+
+export async function fetchAdminOverview(): Promise<{ data: AdminOverview }> {
+  return requestJson('/admin/overview');
+}
+
+export async function fetchAdminBookings(params: {
+  status?: string;
+  facility_id?: string;
+  page?: number;
+  per_page?: number;
+} = {}): Promise<PaginatedResponse<AdminBookingSummary>> {
+  return requestJson(`/admin/bookings${buildQuery(params)}`);
+}
+
+export async function fetchAdminBooking(bookingId: string): Promise<{ data: AdminBookingDetail }> {
+  return requestJson(`/admin/bookings/${encodeURIComponent(bookingId)}`);
+}
+
+export async function downloadAdminBookingDocument(bookingId: string): Promise<Blob> {
+  return fetchPrivatePdf(`/admin/bookings/${encodeURIComponent(bookingId)}/document`);
+}
+
+export async function previewAdminBookingDocument(bookingId: string): Promise<Blob> {
+  return fetchPrivatePdf(`/admin/bookings/${encodeURIComponent(bookingId)}/document/preview`);
+}
+
+async function fetchPrivatePdf(path: string): Promise<Blob> {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    credentials: 'include',
+    headers: { Accept: 'application/pdf, application/json' },
+  });
+  if (!response.ok) {
+    if (response.status === 401) {
+      window.dispatchEvent(new Event('petak:session-expired'));
+    }
+    const errorPayload: unknown = await response.json().catch(() => null);
+    throw parseApiError(errorPayload, response.status);
+  }
+  return response.blob();
+}
+
+export async function approveAdminBooking(bookingId: string): Promise<{ data: AdminBookingDetail }> {
+  return adminMutation(`/admin/bookings/${encodeURIComponent(bookingId)}/approve`);
+}
+
+export async function rejectAdminBooking(bookingId: string, reason: string): Promise<{ data: AdminBookingDetail }> {
+  return adminMutation(`/admin/bookings/${encodeURIComponent(bookingId)}/reject`, { reason });
+}
+
+export async function fetchAdminClosures(): Promise<PaginatedResponse<FacilityClosure>> {
+  return requestJson('/admin/closures');
+}
+
+export async function createAdminClosure(payload: {
+  facility_id: string;
+  starts_at: string;
+  ends_at: string;
+  reason: string;
+}): Promise<{ data: FacilityClosure }> {
+  return adminMutation('/admin/closures', payload);
+}
+
+export async function cancelAdminClosure(closureId: string): Promise<{ data: FacilityClosure }> {
+  return adminMutation(`/admin/closures/${encodeURIComponent(closureId)}/cancel`);
 }
 
 export function getGoogleLoginUrl(returnTo: string): string {

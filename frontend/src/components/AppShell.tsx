@@ -21,13 +21,20 @@ type NavigationProps = {
 
 function Navigation({ orientation }: NavigationProps) {
   const { pathname } = useLocation();
+  const { user } = useAuth();
+  const items = user?.role === 'SARPRAS_ADMIN'
+    ? [
+        ...navigationItems,
+        { label: 'Admin', to: '/admin', icon: profileIcon },
+      ]
+    : navigationItems;
 
   return (
     <nav
       className={`primary-navigation primary-navigation--${orientation}`}
       aria-label="Navigasi utama"
     >
-      {navigationItems.map((item) => (
+      {items.map((item) => (
         <NavLink
           key={item.to}
           to={item.to}

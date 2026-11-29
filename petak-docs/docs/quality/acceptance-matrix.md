@@ -25,6 +25,13 @@
 
 Traceability entry is design intent until implemented. Implementation evidence columns (commit/test run/date) must be appended in project tracking.
 
+## Sprint 5 evidence (in review)
+- **FR-007 / NFR-001:** automated feature tests verify ordinary-user denial, active-role scope, scoped queue/detail/document access, valid approval/rejection, rejection reason validation, state-transition 409, audit and status-event integrity.
+- **FR-007 / NFR-004:** approval rechecks active occupancy and closure blocks in a database transaction; PostgreSQL exclusion constraint remains the final overlap authority. Existing dedicated PostgreSQL suite passes overlap, adjacency, facility isolation, UTC, and append-only trigger checks.
+- **EX-002:** scoped closure create/cancel paths and audit records are implemented and covered by backend feature tests.
+- **Frontend:** React admin dashboard, queue, detail, dialogs, closure management, loading/empty/error/conflict feedback compile and lint pass.
+- **Browser:** Chromium reached the configured SPA origin and verified `/admin` redirects anonymous sessions to `/login` with the Google-only login state. Authenticated admin visual/API walkthrough remains BLOCKED because no isolated Google test tenancy/session was available in this environment.
+
 ## Sprint 4 evidence (review)
 - **FR-004:** availability and calendar endpoints return active occupancy only; 30-second/focus refresh is wired into the calendar and booking flow. The dedicated PostgreSQL suite passes exclusion, adjacency/facility-isolation, append-only trigger, and UTC timestamp checks against `petak_sprint4_test`.
 - **FR-005:** authenticated users can submit validated activity details and a private PDF; successful submission is PENDING with a persisted ticket and initial event. Feature tests cover required/invalid/oversized PDFs, policy boundaries, idempotent replay/mismatch, and owner-only records/documents. A real Chromium walkthrough against Laravel/PostgreSQL verified submission, conflict feedback/recovery, history, and detail.

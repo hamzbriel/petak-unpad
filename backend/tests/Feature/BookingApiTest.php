@@ -185,6 +185,12 @@ class BookingApiTest extends TestCase
         $this->get("/api/v1/bookings/{$bookingId}/document")
             ->assertOk()
             ->assertHeader('content-type', 'application/pdf');
+        $this->get("/api/v1/bookings/{$bookingId}/document/preview")
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf')
+            ->assertHeader('content-disposition', 'inline; filename=proposal.pdf')
+            ->assertHeader('cache-control', 'max-age=0, no-store, private')
+            ->assertStreamedContent("%PDF-1.4\nValid test PDF");
 
         $otherUser = User::factory()->create(['is_active' => true]);
         $this->actingAs($otherUser)
@@ -192,6 +198,9 @@ class BookingApiTest extends TestCase
             ->assertNotFound();
         $this->actingAs($otherUser)
             ->get("/api/v1/bookings/{$bookingId}/document")
+            ->assertNotFound();
+        $this->actingAs($otherUser)
+            ->get("/api/v1/bookings/{$bookingId}/document/preview")
             ->assertNotFound();
     }
 
