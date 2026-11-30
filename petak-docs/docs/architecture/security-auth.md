@@ -21,6 +21,7 @@ Laravel Sanctum stateful SPA cookie with `HttpOnly`, `Secure` in deployed HTTPS,
 - Never trust IDs in URLs, ticket numbers or client; policies verify ownership/scope.
 - Private file URL signed for short time OR streamed after policy check; do not expose storage path.
 - Public QR verification uses unguessable token and shows only event label, facility, scheduled time and validity, not contact/PIC/NPM/proposal.
+- The public campus-event feed is a separate, rate-limited endpoint and returns only admin-published title, description, facility name, and schedule. It does not expose creator/user IDs, bookings, or documents; management endpoints require an active scoped Sarpras admin.
 - QR lookup stores a SHA-256 token hash; the copy used to regenerate an e-ticket is Laravel-encrypted at rest. The public verifier is rate-limited and never returns either token representation.
 
 ## Threat controls
