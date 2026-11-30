@@ -90,8 +90,8 @@ class FacilityCatalogSeeder extends Seeder
                 'name' => 'Lapang Basket MIPA',
                 'building' => 'Lapang Basket MIPA',
                 'address' => 'Kawasan FMIPA Universitas Padjadjaran, Jatinangor',
-                'latitude' => null,
-                'longitude' => null,
+                'latitude' => -6.9273167,
+                'longitude' => 107.7741898,
                 'is_active' => true,
             ],
             [
