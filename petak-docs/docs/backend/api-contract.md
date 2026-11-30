@@ -1,6 +1,6 @@
 # REST API Contract — `/api/v1` (v1 baseline)
 
-**JSON keys:** snake_case. **Times:** ISO 8601 UTC. **Identifiers:** UUID in `id`; human-readable `ticket_number` separately. **Authentication:** Sanctum stateful session cookie + CSRF. `/auth/google/*` web routes used for browser redirects. All `/api/v1/*` below require login except health and `GET /public/tickets/verify/:token`.
+**JSON keys:** snake_case. **Times:** ISO 8601 UTC. **Identifiers:** UUID in `id`; human-readable `ticket_number` separately. **Authentication:** Sanctum stateful session cookie + CSRF. `/auth/google/*` web routes used for browser redirects. All `/api/v1/*` below require login except health, `GET /events`, and `GET /public/tickets/verify/:token`.
 
 ## Envelope
 Successful single resource: `{"data": {...}}`; collection: `{"data": [...], "meta": {"current_page":1,"per_page":20,"total":1}}`. Error: `{"error":{"code":"BOOKING_CONFLICT","message":"Jadwal tidak tersedia.","details":{}}}`; form validation `details.fields` maps field names to message arrays. Use HTTP 401 unauthenticated, 403 role/ownership, 404 hidden resource, 409 state/conflict, 422 validation, 429 limit, 500 unexpected.
@@ -14,7 +14,7 @@ Successful single resource: `{"data": {...}}`; collection: `{"data": [...], "met
 | GET | `/api/v1/me` | `{id,display_name,email,avatar_url,role}`; session-backed; excludes Google subject and tokens |
 | PATCH | `/api/v1/me` | Editable `phone` only in MVP; Google name/email read-only |
 
-The OAuth redirect and callback use Laravel web/session routes, not JSON API routes. `/api/v1/me`, `/api/v1/logout`, catalog, and location endpoints require an active Sanctum session. The only public JSON endpoint in the current slice is health. `PATCH /api/v1/me` remains deferred until profile schema and validation are present.
+The OAuth redirect and callback use Laravel web/session routes, not JSON API routes. `/api/v1/me`, `/api/v1/logout`, catalog, and location endpoints require an active Sanctum session. Public JSON endpoints are health, the rate-limited event feed, and the privacy-limited ticket verifier. `PATCH /api/v1/me` remains deferred until profile schema and validation are present.
 
 ## Facilities / map / availability
 | Method | Path | Query/body |
@@ -25,12 +25,24 @@ The OAuth redirect and callback use Laravel web/session routes, not JSON API rou
 | GET | `/api/v1/locations` | locations with correct lat/lng |
 | GET | `/api/v1/facilities/{id}/availability` | Required ISO 8601 `start_at,end_at` (UTC); maximum 31 days; returns operating hours, active blocked intervals, and a pending count |
 | GET | `/api/v1/calendar` | Required ISO 8601 `start_at,end_at`, optional `facility_id`; maximum 31 days; active occupancy events only, without private submitter details |
-| GET | `/api/v1/recommendations` | `participants,start_at,end_at,location_id?,amenity_ids[]?` |
-| GET | `/api/v1/events` | Optional informational events from approved records/admin-managed public events; v1 may use approved events if privacy permission flag true |
+| GET | `/api/v1/recommendations` | Active session; `participants,start_at,end_at` required; `location_id,amenity_ids[]` optional preferences |
+| GET | `/api/v1/events` | Public, rate-limited feed of upcoming, uncancelled admin-managed campus events; `per_page` optional (1–12, default 6) |
 
-Sprint 4 active booking endpoints are availability, calendar, booking create/list/detail, and owner-authorized document download. Sprint 6 implements cancellation, on-demand e-ticket PDF, database notifications, and public QR verification. Recommendations and informational events remain planned.
+Facility `search` is case-insensitive and matches facility name, description, kind, and related location name, building, or address. Search can be used without a `faculty_id`; the frontend presents the matching facility cards directly.
+
+Sprint 4 active booking endpoints are availability, calendar, booking create/list/detail, and owner-authorized document download. Sprint 6 implements cancellation, on-demand e-ticket PDF, database notifications, and public QR verification. Recommendations and the separate informational campus-event feed are implemented for Sprint 7.
 
 Availability responses include `facility_id`, `facility_name`, `timezone: "Asia/Jakarta"`, the queried range, `operating_hours`, `blocked_intervals[]` (`starts_at`, `ends_at`, `type`, generic `label`), and `pending_count`. Pending requests are informational only and do not reserve a slot. The calendar response is `{data: CalendarEvent[], meta: {timezone,start_at,end_at}}`.
+
+### Recommendations (FR-006)
+`GET /api/v1/recommendations` requires an active authenticated user. `participants` must be a positive integer; `start_at` and `end_at` must be ISO 8601 timestamps with a timezone and describe a positive interval on one Jakarta calendar day. `location_id` and `amenity_ids[]` are optional preferences, not hard filters.
+
+The response is `{data: Facility[], meta:{participants,start_at,end_at,timezone,result_count}}`. Each facility includes its public catalog relations, an overlapping `pending_count`, and `matched_amenity_count`. Results include only ACTIVE, bookable facilities with enough capacity, a valid booking-policy interval, and no overlapping active occupancy block. Pending bookings do not block availability and remain visible as a warning count. Ordering is selected-amenity matches (most matches first), smallest sufficient capacity, preferred location match, then facility name. No matches returns an empty `data` array. The booking wizard link carries `facility_id`, `date`, `starts_at`, `ends_at`, and `participants`; booking submission revalidates all policy and availability rules.
+
+### Informational campus events
+`GET /api/v1/events` is public and rate-limited to 60 requests/minute. It returns `{data:[{id,title,description,facility_name,starts_at,ends_at}],meta:{total,per_page,timezone}}`; only upcoming, uncancelled events are included. Public results never include creator IDs, user identity, booking records, or supporting documents.
+
+Active `SARPRAS_ADMIN` users may call `GET /api/v1/admin/events` to list upcoming events for assigned facilities and receive the active facilities in their scope in `meta.facilities`. `POST /api/v1/admin/events` creates a public event with `facility_id`, `title` (3–150 chars), optional `description` (max 1000 chars), and future ISO 8601 `starts_at`/`ends_at`; the facility must be active and assigned to the admin. `POST /api/v1/admin/events/{id}/cancel` marks an event cancelled, writes an audit record, and returns 409 for a repeated cancellation. Create/cancel actions are transactional. These event records are informational only and do not reserve or alter facility occupancy.
 
 ## Bookings (USER, own records)
 | Method | Path | Details |
@@ -82,6 +94,9 @@ The ticket example is illustrative. Issued numbers use `PTK-<UTC date>-<random s
 | PATCH | `/api/v1/admin/facilities/{id}` | update catalog, no destructive delete |
 | POST | `/api/v1/admin/closures` | `{facility_id,starts_at,ends_at,reason}` |
 | POST | `/api/v1/admin/closures/{id}/cancel` | revoke closure with audit |
+| GET | `/api/v1/admin/events` | Upcoming events for assigned facilities; includes active scoped facility options |
+| POST | `/api/v1/admin/events` | `{facility_id,title,description?,starts_at,ends_at}`; active assigned facility only |
+| POST | `/api/v1/admin/events/{id}/cancel` | Cancel a public event with audit; repeated cancellation returns 409 |
 
 ### Sprint 5 implemented behavior
 - `GET /admin/bookings` and `GET /admin/bookings/{id}` are restricted to assigned facilities. Out-of-scope and ordinary-user requests return 403/404 as applicable.

@@ -15,6 +15,7 @@
 | EX-002 | admin facilities/closures | admin catalog/closure endpoints | scoped CRUD, conflict-aware closure and audit |
 | EX-003 | history/detail | cancellation endpoint | self-cancel before start releases approved block |
 | EX-004 | QR verification | verifier public endpoint | valid limited display, revoke invalidates |
+| EX-005 | home/admin events | `/events`, `/admin/events` | only future uncancelled items are public; scoped admin create/cancel audited; bookings are not event data |
 | NFR-001 | all | auth/policy/storage | CSRF, role/ownership, private uploads, session security |
 | NFR-002 | search/main | queries/assets | search <2s, page <3s under documented conditions |
 | NFR-003 | all | frontend | keyboard, responsiveness, consistent feedback, usability |
@@ -24,6 +25,17 @@
 | NFR-007 | whole site | browser E2E | Chrome/Firefox/Safari tested or BLOCKED |
 
 Traceability entry is design intent until implemented. Implementation evidence columns (commit/test run/date) must be appended in project tracking.
+
+## Facility search regression
+- **FR-002:** Search from the facility discovery page now queries the API even before a faculty is selected and displays matching cards. The backend matches facility name, description, kind, and related location name/building/address case-insensitively. `FacilityCatalogApiTest` verifies facility-name and location searches against isolated SQLite.
+
+## Sprint 7 evidence (in review)
+- **FR-006:** PostgreSQL feature tests verify active-session access, capacity/status/bookable eligibility, active closure occupancy exclusion, PENDING booking warnings without slot reservation, schedule validation, and amenity/capacity/location ordering. Results: **4 recommendation tests passed** as part of a **13-test, 80-assertion** focused run on `petak_sprint4_test`.
+- **FR-009:** admin overview regression test verifies booking and active-closure counts include only the assigned facility scope.
+- **Frontend:** the recommendation page calls the live API, displays loading/error/empty/results states, offers accessible criteria editing, uses local Figma icons, and carries the selected date, time, facility, and participant count into the booking wizard. `npm run lint` and `npm run build` pass.
+- **EX-005:** separate campus-event feed and scoped admin create/cancel endpoints are covered by 4 feature tests (34 assertions) on isolated SQLite `:memory:`. Tests cover public response privacy/upcoming filtering, scoped admin access, audit records, repeated cancellation, and schedule validation. The homepage and admin form use the live API; anonymous Chromium verified the real feed and empty state at 402px against Laravel using an isolated migrated SQLite file. Authenticated admin browser flow remains blocked without a test identity.
+- **Automated:** complete suite on isolated SQLite `:memory:` — **61 passed, 687 assertions, 5 PostgreSQL-only tests skipped**. Focused PostgreSQL API run — **13 passed, 80 assertions**; the separate event suite passed **4 tests, 34 assertions** on SQLite. Pint and `git diff --check` pass.
+- **Browser:** Laravel health returned HTTP 200; anonymous `/app/recommendations` redirected to `/login` after the API returned 401. Authenticated recommendations UI/API walkthrough is **BLOCKED** without an isolated Google test identity. Firefox/Safari and NFR-002 search-performance benchmarks remain unverified.
 
 ## Sprint 6 evidence (in review)
 - **FR-008 / EX-003:** lifecycle feature tests verify owner-only cancellation, state/time restrictions, append-only status events, occupancy release, and QR revocation; expired approvals transition to COMPLETED without releasing historical occupancy.
