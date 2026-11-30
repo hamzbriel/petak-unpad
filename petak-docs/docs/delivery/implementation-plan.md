@@ -11,7 +11,7 @@ Track status: `NOT_STARTED` → `IN_PROGRESS` → `IN_REVIEW` → `DONE`, only D
 | 4 | Availability & booking | Occupancy constraint; calendar; form wizard; private PDF; idempotency; pending status | FR-004/005, validation+concurrency tests | IN_REVIEW |
 | 5 | Admin review | Admin dashboard shell, scoped queues, approve/reject, closure block, audit events | FR-007, EX-002, 2-admin race test | IN_REVIEW |
 | 6 | History & tickets | status history, cancellations, notifications, e-ticket PDF QR verification | FR-008, EX-001/003/004 integration & privacy | IN_REVIEW |
-| 7 | Enhancement | Recommendations, summary dashboard, UX optimization | FR-006/009, performance and usability tests | NOT_STARTED |
+| 7 | Enhancement | Recommendations, summary dashboard, UX optimization | FR-006/009, performance and usability tests | IN_REVIEW |
 | 8 | Release | Staging end-to-end, backups, release docs, deployment and handoff | Must-case PASS, no high severity defects | NOT_STARTED |
 
 ## Sprint 1 — verified delivery
@@ -54,6 +54,14 @@ Track status: `NOT_STARTED` → `IN_PROGRESS` → `IN_REVIEW` → `DONE`, only D
 - Added encrypted ticket-token storage and a notifications migration; updated API, business-rule, data-model, security, and event/notification documentation.
 - Verification against `petak_sprint4_test`: **57 backend tests passed (624 assertions)**; Sprint 6 lifecycle subset **10 passed (94 assertions)**; Pint, frontend lint/build, Composer audit, and `git diff --check` pass. The main `petak` database was not used.
 - Chromium at 402px verified the public invalid-ticket state with the live SPA/API and anonymous notifications access redirect. Authenticated lifecycle/inbox browser flows are blocked without an isolated Google test account. Firefox/Safari and the two-admin simultaneous-approval race remain outstanding gates; see `session-handoff.md`.
+
+## Sprint 7 — implementation in review
+- Implemented authenticated `GET /api/v1/recommendations`, including facility policy checks, active occupancy exclusion, pending-request warnings, and business-rule ordering. The React recommendations route uses live catalog/API data and transfers the selected schedule and participant count to the booking wizard.
+- Added a separate campus-event feed and Sarpras admin management. Public home consumes upcoming events from the live API; scoped admins can create and cancel events without deriving them from bookings or changing occupancy.
+- Replaced the static catalog-page recommendation form with a link to the live feature. Existing admin overview counts were verified as scoped and gained a regression test; no analytics dashboard was introduced. The campus-event catalog uses a new additive migration.
+- Focused PostgreSQL recommendation/admin tests against the pre-migrated `petak_sprint4_test` passed (**13 tests, 80 assertions**) using rollback transactions to preserve existing `cache` and `sessions` rows. The complete backend suite on isolated SQLite `:memory:` passed (**61 tests, 687 assertions; 5 PostgreSQL-only tests skipped**). Pint, frontend lint/build, and `git diff --check` pass.
+- Campus-event feature tests passed (**4 tests, 34 assertions**); anonymous Chromium verified the live feed and empty state at 402px against Laravel using an isolated migrated SQLite file. Authenticated admin browser flow remains unverified without a test identity.
+- Browser verified the live API health endpoint and confirmed anonymous `/app/recommendations` redirects to `/login`; authenticated recommendation search is blocked without an isolated Google test session. Search-performance benchmarks and Firefox/Safari acceptance remain outstanding; see `session-handoff.md`.
 
 ## Vertical-slice work item template
 - **Requirement:** FR/EX IDs, owner, linked Figma node.

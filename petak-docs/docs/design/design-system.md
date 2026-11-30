@@ -39,6 +39,9 @@ Avoid bright yellow `#FBFE0D` from one tiny indicator as a universal brand token
 ## Component inventory
 `AppShell`, `Header`, `MobileBottomNav`, `DesktopSidebar`, `SearchField`, `FacilityCard`, `EventCard`, `FacilityMap`, `AvailabilityCalendar`, `AvailabilityLegend`, `BookingStepper`, `FormField`, `UploadDropzone`, `StatusBadge`, `StatusTimeline`, `ETicketPreview`, `NotificationItem`, `AdminDataTable`, `Dialog`, `Toast`, `EmptyState`, `LoadingSkeleton`, `ErrorPanel`.
 
+### Facility map
+Use Leaflet with OpenStreetMap tiles for the interactive campus map. Highlight the Unpad Jatinangor campus boundary from OpenStreetMap way `714615572`, retain visible OpenStreetMap attribution, and render facility markers only when stored latitude and longitude values are valid; never infer coordinates from a facility name.
+
 ## Navigation
 Mobile Figma bottom nav: **Beranda / Pencarian / Riwayat / Profil**. Calendar/map accessed from shortcuts; notifications from icon. Desktop use top header or sidebar retaining same labels and icons, no mobile bottom bar. Hide iPhone device status chrome from actual web.
 

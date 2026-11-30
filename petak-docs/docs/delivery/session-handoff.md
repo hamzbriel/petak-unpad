@@ -88,3 +88,43 @@
 
 ## Previous sprint
 Sprint 3 Google OIDC remains **IN_REVIEW** pending deployment-owner confirmation of production Google Workspace policy and cookie/CORS settings. The user previously confirmed the live account chooser and login flow worked.
+# Sprint 7 handoff — recommendations and admin summary
+
+## Status
+**IN_REVIEW.** Recommendation API and UI, campus-event feed/admin management, admin overview scope verification, PostgreSQL-focused tests, full SQLite suite, Pint, frontend lint/build, and anonymous browser protection passed. Authenticated browser verification, admin event-management walkthrough, search performance, and Firefox/Safari remain outstanding.
+
+## Delivered
+- Added authenticated `GET /api/v1/recommendations` with strict ISO 8601 validation, one-Jakarta-day validation, `BookingRules`, capacity/status/bookable checks, and exclusion of overlapping active booking/closure occupancy.
+- Added amenity/location preference ranking, pending booking counts that do not reserve a slot, and a public catalog-only response with `result_count` metadata.
+- Replaced `/app/recommendations` placeholder with the API-backed responsive React page, accessible criteria dialog, loading/error/empty states, Figma notification/search icons, facility-image fallback, and cards linked to booking.
+- Booking wizard now accepts selected facility, date, start/end time, and participants from recommendation links.
+- Replaced the static recommendation controls on the facility catalog with a link to the functional recommendation page. Verified that the existing admin overview counts are scoped correctly and added a regression test.
+- Added `campus_events` as a separate admin-managed data source with a rate-limited public feed, active facility scope checks, audit records, and cancellation; bookings are not published or used as event data.
+- Connected the public home page and Admin Sarpras events page to the live endpoints with loading, empty, retry/error, validation, and confirmation feedback.
+- Added migration `2026_12_01_000002_create_campus_events_table`.
+
+## Verification
+- `vendor\bin\phpunit --no-configuration --bootstrap vendor\autoload.php tests\Feature\FacilityRecommendationsApiTest.php tests\Feature\AdminReviewApiTest.php` against `petak_sprint4_test`: **13 passed, 80 assertions**.
+- The test database was inventoried before use: all 20 migrations were applied; application/domain tables had zero rows, while `cache` had 2 and `sessions` had 4. A new database could not be created because the local role lacks `CREATEDB`. The focused test classes use `RefreshDatabaseSafely` with `TEST_DB_PRESERVE_EXISTING=true`, a `_test` database guard, and per-test rollback transactions; existing rows were not reset or deleted.
+- `php artisan test` against SQLite `:memory:`: **61 passed, 687 assertions, 5 PostgreSQL-only tests skipped**.
+- `php artisan test --filter=CampusEventsApiTest` against SQLite `:memory:`: **4 passed, 34 assertions**. The target was explicitly set to ephemeral SQLite `:memory:`; no persistent database was migrated or reset.
+- Targeted `vendor\bin\pint --test`, frontend `npm run lint`, frontend `npm run build`, and `git diff --check`: PASS.
+- Local Laravel health returned HTTP 200. Chromium opening `/app/recommendations` without a session redirected to `/login`; API 401s were expected and no auth bypass or mock API was used.
+- Chromium at 402px verified the homepage empty state using the live `/api/v1/events` endpoint and an isolated migrated SQLite database; the authenticated admin event-management flow has not been run.
+- After the reported runtime error, the active DB was verified as `petak`, the pending event-table migration was applied additively, and the live API returned HTTP 200 with an empty collection. No reset, drop, truncate, or data deletion was performed.
+
+## Blocked / outstanding
+1. Authenticated recommendations search and recommendation-to-booking browser walkthrough are **BLOCKED** without an isolated Google test identity.
+2. Authenticated event creation/cancellation browser walkthrough is **BLOCKED** without an isolated Google admin test identity.
+3. NFR-002 search performance benchmark against 100+ facilities and 1000+ bookings was not run.
+4. Firefox and Safari responsive/browser acceptance under NFR-007 was not run.
+5. No commit was created. Current branch: `feat/sprint-7-recommendations-dashboard`.
+
+## Next actions
+1. Provision an isolated eligible Google test identity and exercise criteria, recommendations, event management, and wizard handoff against the test PostgreSQL database.
+2. Use an isolated Sarpras test identity to exercise event creation and cancellation in the browser.
+3. Benchmark the search endpoint with representative facility/booking volume and review query/index plans.
+4. Run browser acceptance in Firefox/Safari or record an approved waiver.
+5. Keep Sprint 7 **IN_REVIEW** until the remaining gates are resolved.
+
+# Sprint 6 handoff — history, cancellation, notifications and e-tickets

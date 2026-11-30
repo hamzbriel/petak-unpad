@@ -101,4 +101,22 @@ class FacilityCatalogApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('meta.total', 3);
     }
+
+    public function test_facilities_search_matches_names_and_location_fields_case_insensitively(): void
+    {
+        $this->seed(FacilityCatalogSeeder::class);
+        $user = User::factory()->create(['is_active' => true]);
+
+        $this->actingAs($user)
+            ->getJson('/api/v1/facilities?search=bAlE%20sAnTiKa&per_page=100')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.name', 'Auditorium Bale Santika');
+
+        $this->actingAs($user)
+            ->getJson('/api/v1/facilities?search=auditorium%20kampus&per_page=100')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.name', 'Auditorium Bale Santika');
+    }
 }

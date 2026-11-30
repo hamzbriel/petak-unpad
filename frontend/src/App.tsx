@@ -1,10 +1,11 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
+import { LoadingState } from './components/ui';
 import { AuthProvider } from './features/auth/AuthProvider';
 import { RequireAuth, RequireRole } from './features/auth/RouteGuards';
 import { FacilitiesPage } from './pages/FacilitiesPage';
 import { FacilityDetailPage } from './pages/FacilityDetailPage';
-import { FacilityMapPage } from './pages/FacilityMapPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { AuthErrorPage, ForbiddenPage } from './pages/AuthStatusPage';
@@ -12,9 +13,21 @@ import { PlaceholderPage } from './pages/PlaceholderPage';
 import { CalendarPage } from './pages/CalendarPage';
 import { BookingWizardPage } from './pages/BookingWizardPage';
 import { BookingDetailPage, BookingHistoryPage, BookingSubmittedPage } from './pages/BookingPages';
-import { AdminBookingDetailPage, AdminBookingsPage, AdminClosuresPage, AdminDashboardPage } from './pages/AdminPages';
+import {
+  AdminBookingDetailPage,
+  AdminBookingsPage,
+  AdminCampusEventsPage,
+  AdminClosuresPage,
+  AdminDashboardPage,
+} from './pages/AdminPages';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { ETicketPage, TicketVerificationPage } from './pages/TicketPages';
+import { RecommendationsPage } from './pages/RecommendationsPage';
+import { ProfilePage } from './pages/ProfilePage';
+
+const FacilityMapPage = lazy(() => import('./pages/FacilityMapPage').then(({ FacilityMapPage: page }) => ({
+  default: page,
+})));
 
 function App() {
   return (
@@ -31,38 +44,28 @@ function App() {
               <Route path="app" element={<HomePage />} />
               <Route path="app/facilities" element={<FacilitiesPage />} />
               <Route path="app/facilities/:facilityId" element={<FacilityDetailPage />} />
-              <Route path="app/map" element={<FacilityMapPage />} />
-              <Route path="app/calendar" element={<CalendarPage />} />
               <Route
-                path="app/recommendations"
+                path="app/map"
                 element={
-                  <PlaceholderPage
-                    title="Rekomendasi fasilitas"
-                    description="Rekomendasi membutuhkan data fasilitas dan ketersediaan dari API."
-                    status="Direncanakan"
-                  />
+                  <Suspense fallback={<LoadingState label="Memuat peta fasilitas..." />}>
+                    <FacilityMapPage />
+                  </Suspense>
                 }
               />
+              <Route path="app/calendar" element={<CalendarPage />} />
+              <Route path="app/recommendations" element={<RecommendationsPage />} />
               <Route path="app/bookings/new" element={<BookingWizardPage />} />
               <Route path="app/bookings" element={<BookingHistoryPage />} />
               <Route path="app/bookings/:bookingId/submitted" element={<BookingSubmittedPage />} />
               <Route path="app/bookings/:bookingId/ticket" element={<ETicketPage />} />
               <Route path="app/bookings/:bookingId" element={<BookingDetailPage />} />
-              <Route
-                path="app/profile"
-                element={
-                  <PlaceholderPage
-                    title="Profil"
-                    description="Informasi profil berasal dari sesi Google Unpad."
-                    status="Direncanakan"
-                  />
-                }
-              />
+              <Route path="app/profile" element={<ProfilePage />} />
               <Route path="app/notifications" element={<NotificationsPage />} />
               <Route element={<RequireRole role="SARPRAS_ADMIN" />}>
                 <Route path="admin" element={<AdminDashboardPage />} />
                 <Route path="admin/bookings" element={<AdminBookingsPage />} />
                 <Route path="admin/bookings/:bookingId" element={<AdminBookingDetailPage />} />
+                <Route path="admin/events" element={<AdminCampusEventsPage />} />
                 <Route
                   path="admin/facilities"
                   element={

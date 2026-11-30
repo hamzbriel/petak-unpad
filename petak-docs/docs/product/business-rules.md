@@ -22,7 +22,8 @@
 
 - Only scoped admin may approve/reject PENDING; reject requires non-empty reason (10–500 chars).
 - User may cancel own PENDING/APPROVED before starting time, reason optional; admin cancellation allowed with mandatory explanation and audit, if institution permits. After start user cancellation denied (409).
-- E-ticket becomes valid **only** on APPROVED; cancelling/revoking makes QR status invalid. PDF may remain in history, but verifier reports invalid.
+- Cancelling an approved booking deactivates its occupancy block and revokes its QR token in the same transaction. E-ticket is available only while APPROVED; the public verifier marks it valid only during `[starts_at, ends_at)` and after revocation/status changes reports it as invalid/inactive.
+- The scheduled lifecycle command moves APPROVED bookings to COMPLETED after their end instant, appends a status event, and preserves their historical occupancy block.
 - All transitions append immutable `booking_status_events` with actor/time/reason.
 
 ## Availability semantics
@@ -32,6 +33,12 @@
 
 ## Recommendations
 Given participants, date, time window (required), and optional location/amenities, return ACTIVE, bookable, capacity-fitting, nonblocked facilities. Sort: required-amenities match → smallest sufficient capacity → same location preference → facility name. No ML.
+
+## Informational campus events
+- Campus events are separate records and are never inferred from user bookings. Creating a booking does not publish an event.
+- Only an active `SARPRAS_ADMIN` assigned to an active facility may create an event for that facility. The event title, optional description, facility, and future schedule are public information; admins must not enter personal or confidential details in the description.
+- Public feed shows only events whose end time has not passed and which have not been cancelled. Cancellation is audited; it does not delete the record or change facility availability/occupancy.
+- Event times use ISO 8601 UTC instants in storage/API and WIB in the UI. Event creation requires `starts_at` in the future and `ends_at > starts_at`.
 
 ## Date and audit
 - API uses ISO 8601 UTC timestamps (`2026-10-28T06:00:00Z`); UI displays WIB.

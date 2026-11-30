@@ -15,6 +15,10 @@ import type {
   FacilityClosure,
   NotificationsResponse,
   PublicTicketVerification,
+  RecommendationsResponse,
+  CampusEventsResponse,
+  AdminCampusEventsResponse,
+  AdminCampusEvent,
 } from '../types/api';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
@@ -154,6 +158,10 @@ export async function fetchHealth(): Promise<HealthResponse> {
   return payload;
 }
 
+export async function fetchCampusEvents(perPage = 4): Promise<CampusEventsResponse> {
+  return requestJson(`/events${buildQuery({ per_page: perPage })}`);
+}
+
 export async function fetchFacilities(params: Record<string, string | number | undefined> = {}): Promise<FacilitiesApiResponse> {
   const searchParams = new URLSearchParams();
 
@@ -165,6 +173,27 @@ export async function fetchFacilities(params: Record<string, string | number | u
 
   const queryString = searchParams.toString();
   return requestJson<FacilitiesApiResponse>(`/facilities${queryString ? `?${queryString}` : ''}`);
+}
+
+export async function fetchRecommendations(params: {
+  participants: number;
+  start_at: string;
+  end_at: string;
+  location_id?: string;
+  amenity_ids?: string[];
+}): Promise<RecommendationsResponse> {
+  const searchParams = new URLSearchParams({
+    participants: String(params.participants),
+    start_at: params.start_at,
+    end_at: params.end_at,
+  });
+
+  if (params.location_id) {
+    searchParams.set('location_id', params.location_id);
+  }
+  params.amenity_ids?.forEach((amenityId) => searchParams.append('amenity_ids[]', amenityId));
+
+  return requestJson<RecommendationsResponse>(`/recommendations?${searchParams.toString()}`);
 }
 
 export async function fetchFaculties(): Promise<FacultiesApiResponse> {
@@ -357,6 +386,24 @@ export async function createAdminClosure(payload: {
 
 export async function cancelAdminClosure(closureId: string): Promise<{ data: FacilityClosure }> {
   return adminMutation(`/admin/closures/${encodeURIComponent(closureId)}/cancel`);
+}
+
+export async function fetchAdminCampusEvents(): Promise<AdminCampusEventsResponse> {
+  return requestJson('/admin/events');
+}
+
+export async function createAdminCampusEvent(payload: {
+  facility_id: string;
+  title: string;
+  description: string | null;
+  starts_at: string;
+  ends_at: string;
+}): Promise<{ data: AdminCampusEvent }> {
+  return adminMutation('/admin/events', payload);
+}
+
+export async function cancelAdminCampusEvent(eventId: string): Promise<{ data: AdminCampusEvent }> {
+  return adminMutation(`/admin/events/${encodeURIComponent(eventId)}/cancel`);
 }
 
 export function getGoogleLoginUrl(returnTo: string): string {

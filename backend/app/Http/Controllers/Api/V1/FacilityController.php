@@ -28,10 +28,15 @@ class FacilityController
 
         if ($request->filled('search')) {
             $search = trim($request->string('search'));
-            $query->where(function ($builder) use ($search) {
-                $builder->where('name', 'ILIKE', "%{$search}%")
-                    ->orWhere('description', 'ILIKE', "%{$search}%")
-                    ->orWhere('kind', 'ILIKE', "%{$search}%");
+            $pattern = "%{$search}%";
+            $query->where(function ($builder) use ($pattern) {
+                $builder->whereLike('name', $pattern)
+                    ->orWhereLike('description', $pattern)
+                    ->orWhereLike('kind', $pattern)
+                    ->orWhereHas('location', fn ($location) => $location
+                        ->whereLike('name', $pattern)
+                        ->orWhereLike('building', $pattern)
+                        ->orWhereLike('address', $pattern));
             });
         }
 

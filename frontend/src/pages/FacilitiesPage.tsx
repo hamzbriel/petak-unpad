@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Badge, Card, EmptyState, ErrorState, LoadingState, SearchBar, Select } from '../components/ui';
+import { ActionLink, Badge, Card, EmptyState, ErrorState, LoadingState, SearchBar, Select } from '../components/ui';
 import { fetchFaculties, fetchFacilities, fetchLocations, resolveBackendAssetUrl } from '../lib/api';
 import type { Facility, Faculty, FacilityLocation } from '../types/api';
 import auditoriumImage from '../assets/figma/auditorium-bale-santika.png';
@@ -74,22 +74,16 @@ export function FacilitiesPage() {
   const [locations, setLocations] = useState<FacilityLocation[]>([]);
   const [selectedLocation, setSelectedLocation] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const selectedFaculty = faculties.find((faculty) => faculty.id === selectedFacultyId) ?? null;
-  const visibleFacilities = useMemo(() => {
-    if (!searchQuery.trim()) {
-      return facilities;
-    }
 
-    const query = searchQuery.toLowerCase();
-    return facilities.filter((facility) => (
-      facility.name.toLowerCase().includes(query)
-      || facility.description?.toLowerCase().includes(query)
-      || facility.kind.toLowerCase().includes(query)
-    ));
-  }, [facilities, searchQuery]);
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setDebouncedSearchQuery(searchQuery.trim()), 250);
+    return () => window.clearTimeout(timeout);
+  }, [searchQuery]);
 
   useEffect(() => {
     let active = true;
@@ -106,7 +100,8 @@ export function FacilitiesPage() {
 
         setFaculties(facultyResult.data);
 
-        if (!selectedFacultyId) {
+        const search = debouncedSearchQuery.trim();
+        if (!selectedFacultyId && !search) {
           setFacilities([]);
           setLocations([]);
           return;
@@ -114,9 +109,10 @@ export function FacilitiesPage() {
 
         const [facilityResult, locationsResult] = await Promise.all([
           fetchFacilities({
-            faculty_id: selectedFacultyId,
+            faculty_id: selectedFacultyId ?? undefined,
             location_id: selectedLocation === 'all' ? undefined : selectedLocation,
-            search: searchQuery.trim() || undefined,
+            search: search || undefined,
+            per_page: 100,
           }),
           fetchLocations(),
         ]);
@@ -141,7 +137,10 @@ export function FacilitiesPage() {
     return () => {
       active = false;
     };
-  }, [selectedFacultyId, selectedLocation, searchQuery]);
+  }, [selectedFacultyId, selectedLocation, debouncedSearchQuery]);
+
+  const hasSearchQuery = searchQuery.trim().length > 0;
+  const isSearchPending = searchQuery.trim() !== debouncedSearchQuery;
 
   function showFaculty(facultyId: string) {
     setSearchParams({ faculty_id: facultyId });
@@ -179,29 +178,44 @@ export function FacilitiesPage() {
           </div>
         </section>
 
-        <section className="smart-recommendation" aria-labelledby="recommendation-title">
-          <h1 id="recommendation-title">Rekomendasi Pintar</h1>
-          <div className="smart-recommendation__controls">
-            <label>
-              <span>Jumlah Peserta</span>
-              <input type="number" min="1" placeholder="100" />
-            </label>
-            <label>
-              <span>Tanggal</span>
-              <input type="date" defaultValue="2026-10-12" />
-            </label>
-            <button type="button" aria-label="Cari rekomendasi">⌕</button>
-          </div>
-        </section>
+        {hasSearchQuery ? (
+          <section className="faculty-selection" aria-labelledby="facility-search-results-title">
+            <h2 id="facility-search-results-title">Hasil pencarian</h2>
+            {isLoading || isSearchPending ? (
+              <LoadingState label="Mencari fasilitas..." />
+            ) : facilities.length === 0 ? (
+              <Card>
+                <EmptyState
+                  title="Tidak ada fasilitas yang cocok"
+                  description="Coba kata kunci lain, seperti nama fasilitas, jenis, atau lokasi."
+                />
+              </Card>
+            ) : (
+              <div className="facility-grid">
+                {facilities.map((facility) => <FacilityCard key={facility.id} facility={facility} />)}
+              </div>
+            )}
+          </section>
+        ) : (
+          <>
+            <section className="smart-recommendation" aria-labelledby="recommendation-title">
+              <h1 id="recommendation-title">Rekomendasi Pintar</h1>
+              <p>Temukan fasilitas yang sesuai kapasitas dan tersedia pada jadwal kegiatanmu.</p>
+              <ActionLink href="/app/recommendations" className="smart-recommendation__action">
+                Cari rekomendasi
+              </ActionLink>
+            </section>
 
-        <section className="faculty-selection" aria-labelledby="faculty-selection-title">
-          <h2 id="faculty-selection-title">Pilih Lokasi</h2>
-          <div className="faculty-grid">
-            {faculties.map((faculty) => (
-              <FacultyCard key={faculty.id} faculty={faculty} onSelect={() => showFaculty(faculty.id)} />
-            ))}
-          </div>
-        </section>
+            <section className="faculty-selection" aria-labelledby="faculty-selection-title">
+              <h2 id="faculty-selection-title">Pilih Lokasi</h2>
+              <div className="faculty-grid">
+                {faculties.map((faculty) => (
+                  <FacultyCard key={faculty.id} faculty={faculty} onSelect={() => showFaculty(faculty.id)} />
+                ))}
+              </div>
+            </section>
+          </>
+        )}
         <div className="facility-page__mobile-spacer" aria-hidden="true" />
       </div>
     );
@@ -242,18 +256,20 @@ export function FacilitiesPage() {
         </div>
       </header>
 
-      {isLoading ? (
+      {isLoading || isSearchPending ? (
         <LoadingState label="Memuat fasilitas..." />
-      ) : visibleFacilities.length === 0 ? (
+      ) : facilities.length === 0 ? (
         <Card>
           <EmptyState
-            title="Belum ada fasilitas di fakultas ini"
-            description="Fasilitas baru akan muncul setelah katalog fakultas ini tersedia."
+            title={hasSearchQuery ? 'Tidak ada fasilitas yang cocok' : 'Belum ada fasilitas di fakultas ini'}
+            description={hasSearchQuery
+              ? 'Coba kata kunci lain, seperti nama fasilitas, jenis, atau lokasi.'
+              : 'Fasilitas baru akan muncul setelah katalog fakultas ini tersedia.'}
           />
         </Card>
       ) : (
         <div className="facility-grid">
-          {visibleFacilities.map((facility) => <FacilityCard key={facility.id} facility={facility} />)}
+          {facilities.map((facility) => <FacilityCard key={facility.id} facility={facility} />)}
         </div>
       )}
     </div>

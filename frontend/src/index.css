@@ -394,6 +394,55 @@ p {
   border-color: var(--color-brand-primary);
 }
 
+.home-event-state {
+  border-color: var(--color-brand-primary);
+}
+
+.home-event-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: var(--space-3);
+}
+
+.home-event-card {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.home-event-card__schedule {
+  margin: 0;
+  color: #5b3b0b;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.home-event-card__content .eyebrow {
+  margin-bottom: 4px;
+  color: var(--color-text-muted);
+}
+
+.home-event-card__content h3 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.home-event-card__description {
+  margin: 8px 0 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
 .feedback {
   display: flex;
   flex-direction: column;
@@ -757,60 +806,22 @@ p {
   gap: var(--space-3);
 }
 
+.smart-recommendation p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.smart-recommendation__action {
+  width: fit-content;
+}
+
 .smart-recommendation h1,
 .faculty-selection h2 {
   margin: 0;
   font-family: var(--font-display);
   font-size: 22px;
   line-height: 1.25;
-}
-
-.smart-recommendation__controls {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px;
-  gap: 8px;
-  padding: 8px;
-  border-radius: var(--radius-card);
-  background: var(--color-brand-primary);
-}
-
-.smart-recommendation__controls label {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 4px;
-  padding: 0 8px;
-  border-radius: 6px;
-  background: var(--color-surface);
-}
-
-.smart-recommendation__controls label span {
-  padding-top: 3px;
-  font-size: 10px;
-  line-height: 1;
-}
-
-.smart-recommendation__controls input {
-  width: 100%;
-  min-width: 0;
-  min-height: 27px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-text-primary);
-  font-size: 11px;
-  outline: 0;
-}
-
-.smart-recommendation__controls button {
-  min-height: 40px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--color-surface);
-  color: var(--color-text-primary);
-  font-size: 26px;
-  line-height: 1;
-  cursor: pointer;
 }
 
 .faculty-selection {
@@ -1180,66 +1191,117 @@ p {
 }
 
 .campus-map {
-  position: relative;
-  min-height: 340px;
-  overflow: hidden;
+  width: 100%;
+  height: min(68vh, 680px);
+  min-height: 420px;
   border-radius: var(--radius-card);
-  background: linear-gradient(135deg, #eef7f2, #f8f1da);
+  background: #e8f0e9;
 }
 
-.campus-map__zone {
-  position: absolute;
-  border: 1px solid rgb(8 74 46 / 15%);
-  border-radius: 20px;
-  background: rgb(255 255 255 / 60%);
-}
-
-.campus-map__zone--a {
-  inset: 12% 8% 52% 12%;
-}
-
-.campus-map__zone--b {
-  inset: 52% 16% 10% 44%;
-}
-
-.campus-map__zone--c {
-  inset: 18% 44% 40% 12%;
-}
-
-.campus-map__zone--d {
-  inset: 62% 8% 12% 12%;
-}
-
-.campus-map__marker {
-  position: absolute;
-  display: inline-flex;
+.facility-map__caption {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  min-height: 42px;
-  padding: 8px 12px;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  border-radius: 9999px;
-  background: rgb(251 164 36 / 88%);
-  color: #211a00;
-  font-size: 11px;
-  font-weight: 700;
-  text-decoration: none;
-  transform: translate(-50%, -50%);
-}
-
-.campus-map__empty {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  max-width: 280px;
-  padding: 16px;
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-card);
-  background: rgb(255 255 255 / 80%);
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 4px 0;
   color: var(--color-text-muted);
   font-size: 13px;
-  text-align: center;
-  transform: translate(-50%, -50%);
+}
+
+.facility-map__legend {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #087443;
+  border-radius: 3px;
+  background: rgb(22 167 101 / 16%);
+}
+
+.facility-map__attribution {
+  margin-left: auto;
+}
+
+.facility-map__attribution a {
+  color: var(--color-primary);
+  text-underline-offset: 3px;
+}
+
+.facility-map__notice {
+  padding: 14px 16px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.facility-map-marker {
+  border: 0;
+  background: transparent;
+}
+
+.facility-map-marker span {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #f59e0b;
+  box-shadow: 0 1px 5px rgb(15 23 42 / 45%);
+}
+
+.facility-map-marker:focus-visible {
+  outline: 3px solid #0f172a;
+  outline-offset: 3px;
+}
+
+.facility-map__list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.facility-map__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+}
+
+.facility-map__item h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.facility-map__item p {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.facility-map__item a {
+  flex-shrink: 0;
+}
+
+@media (min-width: 900px) {
+  .facility-map__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .campus-map {
+    height: 58vh;
+    min-height: 360px;
+  }
+
+  .facility-map__attribution {
+    width: 100%;
+    margin-left: 22px;
+  }
+
+  .facility-map__item {
+    align-items: flex-start;
+  }
 }
 
 .facility-map__list {
@@ -1697,18 +1759,17 @@ p {
   min-height: 44px;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-card);
+  border-radius: 50%;
+  background: #ffebd0;
   text-decoration: none;
 }
 
 .app-header__notifications:hover {
-  background: var(--color-surface-subtle);
+  background: #ffdca9;
 }
 
 .app-header__notifications img {
   display: block;
-  width: 24px;
-  height: 24px;
 }
 
 .app-header__notifications:focus-visible {

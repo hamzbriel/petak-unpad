@@ -7,8 +7,9 @@ import mapIcon from '../assets/icons/map.svg';
 import searchIcon from '../assets/icons/search.svg';
 import { ActionLink, Card, EmptyState, ErrorState, LoadingState, StatusIndicator } from '../components/ui';
 import { useAuth } from '../features/auth/authContext';
-import { fetchHealth } from '../lib/api';
-import type { HealthResponse } from '../types/api';
+import { fetchCampusEvents, fetchHealth } from '../lib/api';
+import { formatJakartaDate, formatJakartaTime } from '../lib/jakartaTime';
+import type { CampusEvent, HealthResponse } from '../types/api';
 
 const shortcuts = [
   { title: 'Peta Fasilitas', href: '/app/map', icon: mapIcon },
@@ -16,18 +17,27 @@ const shortcuts = [
   { title: 'Peminjaman Fasilitas', href: '/app/bookings/new', icon: documentIcon },
 ];
 
+function formatEventInterval(startsAt: string, endsAt: string): string {
+  const dateOptions: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
+  return `${formatJakartaDate(startsAt, dateOptions)} ${formatJakartaTime(startsAt)} – ${formatJakartaDate(endsAt, dateOptions)} ${formatJakartaTime(endsAt)} WIB`;
+}
+
 export function HomePage() {
-  const { status } = useAuth();
+  const { status, user } = useAuth();
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthError, setHealthError] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [events, setEvents] = useState<CampusEvent[] | null>(null);
+  const [eventsError, setEventsError] = useState(false);
+  const [eventsRevision, setEventsRevision] = useState(0);
   const isAuthenticated = status === 'authenticated';
   const facilityHref = isAuthenticated ? '/app/facilities' : '/login';
   const facilityActionLabel = isAuthenticated ? 'Cari fasilitas kampus' : 'Masuk untuk mencari fasilitas kampus';
   const exploreHref = isAuthenticated ? '/app/facilities' : '/login';
   const exploreLabel = isAuthenticated ? 'Jelajahi fasilitas' : 'Masuk untuk menjelajah';
   const heroLabel = isAuthenticated ? 'Lihat fasilitas kampus' : 'Masuk untuk melihat fasilitas';
-  const eventsLabel = isAuthenticated ? 'Lihat informasi kegiatan' : 'Masuk untuk melihat informasi';
+  const eventActionHref = user?.role === 'SARPRAS_ADMIN' ? '/admin/events' : exploreHref;
+  const eventActionLabel = user?.role === 'SARPRAS_ADMIN' ? 'Kelola kegiatan' : exploreLabel;
 
   const acceptHealth = useCallback((result: HealthResponse) => {
     setHealth(result);
@@ -55,6 +65,31 @@ export function HomePage() {
   useEffect(() => {
     void checkHealth();
   }, [checkHealth]);
+
+  useEffect(() => {
+    let active = true;
+    void fetchCampusEvents()
+      .then((response) => {
+        if (active) {
+          setEvents(response.data);
+          setEventsError(false);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setEvents([]);
+          setEventsError(true);
+        }
+      });
+
+    return () => { active = false; };
+  }, [eventsRevision]);
+
+  const retryEvents = () => {
+    setEvents(null);
+    setEventsError(false);
+    setEventsRevision((revision) => revision + 1);
+  };
 
   return (
     <div className="home-page">
@@ -124,17 +159,36 @@ export function HomePage() {
             <h2 id="events-heading">Kegiatan Terdekat</h2>
           </div>
         </div>
-        <Card className="home-empty-card">
-          <EmptyState
-            title="Belum ada kegiatan untuk ditampilkan"
-            description="Informasi kegiatan akan muncul setelah layanan katalog terhubung. Tidak ada data contoh yang ditampilkan."
-            action={
-              <ActionLink href={isAuthenticated ? '/app/calendar' : '/login'} variant="outline">
-                {eventsLabel}
-              </ActionLink>
-            }
-          />
-        </Card>
+        {eventsError ? (
+          <Card className="home-event-state">
+            <ErrorState message="Informasi kegiatan tidak dapat dimuat." onRetry={retryEvents} />
+          </Card>
+        ) : events === null ? (
+          <Card className="home-event-state">
+            <LoadingState label="Memuat kegiatan terdekat..." />
+          </Card>
+        ) : events.length === 0 ? (
+          <Card className="home-event-state">
+            <EmptyState
+              title="Belum ada kegiatan terdekat"
+              description="Kegiatan kampus yang dipublikasikan akan muncul di sini."
+              action={<ActionLink href={eventActionHref} variant="outline">{eventActionLabel}</ActionLink>}
+            />
+          </Card>
+        ) : (
+          <div className="home-event-grid">
+            {events.map((event) => (
+              <article className="home-event-card" key={event.id}>
+                <p className="home-event-card__schedule">{formatEventInterval(event.starts_at, event.ends_at)}</p>
+                <div className="home-event-card__content">
+                  <p className="eyebrow">{event.facility_name}</p>
+                  <h3>{event.title}</h3>
+                  {event.description && <p className="home-event-card__description">{event.description}</p>}
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

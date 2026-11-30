@@ -1,5 +1,20 @@
 # Documentation change log
 
+## 2026-12-01 — Public campus events
+- Added a separate `campus_events` store and public upcoming-event feed; admin create/cancel actions are limited to active facilities in the admin's scope and audited.
+- Connected the home page and Admin Sarpras events page to Laravel endpoints with loading, empty, retry/error, validation, and cancellation feedback.
+- Resolved the local missing-table error by verifying the active database was `petak` and applying only the pending additive campus-events migration; no data reset or deletion was performed.
+- Isolated SQLite feature tests pass (**4 tests, 34 assertions**); frontend lint/build pass. Anonymous Chromium verified the live API and empty state at 402px; authenticated admin browser flow remains unverified without a test identity.
+
+## 2026-12-01 — Facility search behavior
+- Connected the discovery-page search to global facility results without requiring a faculty selection; debounced requests and added an explicit no-results state.
+- Expanded case-insensitive API matching to facility fields and related location name/building/address; feature tests cover facility and location queries.
+
+## 2026-12-01 — Sprint 7 recommendations and admin summary verification
+- Implemented authenticated facility recommendations based on booking rules, capacity, active occupancy, optional amenity/location preferences, and pending-request warnings; connected the React route and booking-wizard handoff.
+- Replaced the static catalog recommendation form and documented the response contract and ranking rules. Added scoped admin overview regression coverage; no database migration was needed.
+- PostgreSQL-focused tests pass (**13 tests, 80 assertions**) without resetting retained test-database cache/session rows; full SQLite in-memory backend suite passes (**57 tests, 653 assertions; 5 PostgreSQL-only skips**). Authenticated browser coverage and performance/browser matrix remain in review.
+
 ## 2026-11-30 — Sprint 6 history, notifications and e-tickets
 - Added owner-only cancellation with atomic occupancy release and QR revocation, on-demand private e-ticket PDF generation, and a rate-limited public verifier.
 - Added owner-scoped database notification inbox/read actions and scheduled completion of expired approved bookings while retaining historical occupancy.

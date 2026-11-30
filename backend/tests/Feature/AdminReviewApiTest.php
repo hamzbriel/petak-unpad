@@ -12,14 +12,14 @@ use App\Models\User;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Database\Seeders\FacilityCatalogSeeder;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Tests\Concerns\RefreshDatabaseSafely;
 use Tests\TestCase;
 
 class AdminReviewApiTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabaseSafely;
 
     private User $admin;
 
@@ -75,6 +75,42 @@ class AdminReviewApiTest extends TestCase
         $this->actingAs($this->admin)
             ->getJson("/api/v1/admin/bookings/{$outside->id}")
             ->assertNotFound();
+    }
+
+    public function test_admin_overview_counts_only_bookings_and_closures_within_facility_scope(): void
+    {
+        $this->createPendingBooking();
+        $approved = $this->createPendingBooking();
+        $approved->update(['status' => Booking::STATUS_APPROVED]);
+        $rejected = $this->createPendingBooking();
+        $rejected->update(['status' => Booking::STATUS_REJECTED]);
+
+        $outsideFacility = Facility::query()->whereKeyNot($this->facility->id)->firstOrFail();
+        $outside = $this->createPendingBooking($outsideFacility);
+        $outside->update(['status' => Booking::STATUS_APPROVED]);
+
+        FacilityClosure::query()->create([
+            'facility_id' => $this->facility->id,
+            'created_by' => $this->admin->id,
+            'starts_at' => CarbonImmutable::parse('2026-11-10T02:00:00Z'),
+            'ends_at' => CarbonImmutable::parse('2026-11-10T04:00:00Z'),
+            'reason' => 'Penutupan yang menjadi kewenangan admin.',
+        ]);
+        FacilityClosure::query()->create([
+            'facility_id' => $outsideFacility->id,
+            'created_by' => $this->otherAdmin->id,
+            'starts_at' => CarbonImmutable::parse('2026-11-10T02:00:00Z'),
+            'ends_at' => CarbonImmutable::parse('2026-11-10T04:00:00Z'),
+            'reason' => 'Penutupan di luar cakupan admin.',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->getJson('/api/v1/admin/overview')
+            ->assertOk()
+            ->assertJsonPath('data.pending', 1)
+            ->assertJsonPath('data.approved', 1)
+            ->assertJsonPath('data.rejected', 1)
+            ->assertJsonPath('data.active_closures', 1);
     }
 
     public function test_admin_document_preview_is_inline_and_respects_facility_scope(): void

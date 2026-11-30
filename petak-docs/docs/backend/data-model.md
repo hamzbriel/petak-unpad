@@ -18,6 +18,7 @@ Catalog and booking PKs are UUID (`gen_random_uuid()`); the existing `users.id` 
 | `booking_documents` | `id`, `uploaded_by`, `storage_disk`, `storage_path`, `original_filename`, `mime`, `size_bytes`, `sha256` | PDF private, random storage name, authenticated owner-only download |
 | `booking_status_events` | `id`, `booking_id`, `from_status` nullable, `to_status`, `actor_user_id` nullable, `reason` nullable, `created_at` | append-only ordered timeline; PostgreSQL trigger rejects UPDATE/DELETE |
 | `facility_closures` | `id`, `facility_id`, `starts_at`, `ends_at`, `reason`, `created_by`, `cancelled_at` nullable | admin temporary unavailability; no overlap with approved booking |
+| `campus_events` | `id`, `title`, `description` nullable, `facility_id`, `created_by`, `starts_at`, `ends_at`, `cancelled_at` nullable | separate admin-managed informational events; public feed excludes cancelled and ended records; does not create occupancy |
 | `notifications` | Laravel database notification ID, `notifiable_id`, `type`, `data`, `read_at`, `created_at` | own notifications only; booking lifecycle writes persist with status changes |
 | `ticket_verifications` | `booking_id` unique, `token_hash` unique, `token_encrypted` nullable, `issued_at`, `revoked_at` nullable | hash supports verifier lookup; encrypted token supports regenerating an on-demand PDF; legacy rows may have no encrypted token until first ticket request |
 | `audit_logs` | `id`, `actor_user_id`, `action`, `subject_type`, `subject_id`, `metadata`, `created_at` | record admin mutations and authorization-related decisions |
@@ -26,7 +27,7 @@ Catalog and booking PKs are UUID (`gen_random_uuid()`); the existing `users.id` 
 - `bookings(user_id, created_at DESC)`, `bookings(facility_id, starts_at)`, `(status, created_at)`, unique `(user_id,idempotency_key)`; PostgreSQL permits multiple `NULL` idempotency keys.
 - `facilities(location_id,status,bookable)`, full-text/ILIKE index as needed; GiST indexing for overlapping approved ranges.
 - `facilities(faculty_id,status,bookable)` for faculty-first catalog filtering.
-- `booking_status_events(booking_id,created_at,id)`; closures facility/time.
+- `booking_status_events(booking_id,created_at,id)`; closures facility/time; campus events facility/start and cancellation/end.
 
 ## Anti-overlap constraints
 Use PostgreSQL `btree_gist` and the `occupancy_blocks` table as the canonical source of occupied ranges. The partial GiST exclusion constraint applies to rows with `active=true`; PENDING bookings never create a block, approved bookings and closures do, cancellation/revocation deactivates a block, and completion retains historical occupancy. Availability queries only the requested range.
@@ -34,7 +35,7 @@ Use PostgreSQL `btree_gist` and the `occupancy_blocks` table as the canonical so
 **Canonical occupancy model:** `occupancy_blocks` has `facility_id`, `source_type` (`BOOKING`/`CLOSURE`), nullable unique source FKs, timestamps, `active`, and a generated `slot` (`tstzrange`). PostgreSQL uses `EXCLUDE USING gist (facility_id WITH =, slot WITH &&) WHERE (active)`, `CHECK (starts_at < ends_at)`, and a source/FK consistency check. The migration enables `btree_gist`. Sprint 4 creates no occupancy block for PENDING bookings; active closure/approved blocks are the calendar's source. Approval/cancellation lifecycle is Sprint 5/6 work. Completed bookings retain historical active blocks; only revoked/cancelled occupancy becomes inactive.
 
 ## Relationships
-User 1:N Booking; Faculty 1:N Facility; Facility 1:N Booking; Location 1:N Facility; Booking 1:N StatusEvent; Booking N:1 Document; Facility N:M AdminUser; Facility 1:N Closure; Booking 0..1 Verification; Booking/Closure → OccupancyBlock 0..1 (active when applicable).
+User 1:N Booking; Faculty 1:N Facility; Facility 1:N Booking; Location 1:N Facility; Booking 1:N StatusEvent; Booking N:1 Document; Facility N:M AdminUser; Facility 1:N Closure; Facility 1:N CampusEvent; User 1:N created CampusEvent; Booking 0..1 Verification; Booking/Closure → OccupancyBlock 0..1 (active when applicable).
 
 ## Clarification versus legacy ERD
 Legacy `jadwal_fasilitas` + `peminjaman.id_jadwal` duplicates time data. Replace with bookings/closures + occupancy blocks as authoritative schedule; calendar is computed read model. `status_ketersediaan` should not be permanently stored on facility because it depends on time queried. Added tables support history, notifications, documents and scoped approval.
