@@ -25,6 +25,14 @@
 
 Traceability entry is design intent until implemented. Implementation evidence columns (commit/test run/date) must be appended in project tracking.
 
+## Sprint 6 evidence (in review)
+- **FR-008 / EX-003:** lifecycle feature tests verify owner-only cancellation, state/time restrictions, append-only status events, occupancy release, and QR revocation; expired approvals transition to COMPLETED without releasing historical occupancy.
+- **FR-008 / EX-004 / NFR-001:** PDF generation returns a private inline PDF for an approved owner; the public verifier checks live validity, rate-limits requests, returns generic invalid data for unknown tokens, and does not return user identity or document data.
+- **EX-001:** feature tests verify a user can list and mark only their own notifications as read. Anonymous browser navigation to `/app/notifications` redirects to `/login`; the authenticated inbox walkthrough is blocked without an isolated Google test session.
+- **Automated:** `php artisan test` against `petak_sprint4_test` — **57 passed, 624 assertions**; `vendor/bin/pint --test`, frontend lint/build, `composer audit`, and `git diff --check` pass. The test target was verified by database name before execution; the primary `petak` database was not used for tests. Its additive Sprint 6 migration was later applied after the runtime schema gap was confirmed.
+- **Browser:** Chromium exercised the live React verifier against Laravel/PostgreSQL at 402px; an unknown QR showed the invalid-ticket state, and anonymous protected access redirected to login. Authenticated cancellation, PDF preview/QR scan, and notification-read flows are **BLOCKED** pending an isolated Google test identity. Firefox/Safari remain untested under NFR-007.
+- **Concurrency:** the existing PostgreSQL exclusion tests pass, but a simultaneous two-admin approval race test has not been run; retain the Sprint 5 concurrency gate as **BLOCKED**.
+
 ## Sprint 5 evidence (in review)
 - **FR-007 / NFR-001:** automated feature tests verify ordinary-user denial, active-role scope, scoped queue/detail/document access, valid approval/rejection, rejection reason validation, state-transition 409, audit and status-event integrity.
 - **FR-007 / NFR-004:** approval rechecks active occupancy and closure blocks in a database transaction; PostgreSQL exclusion constraint remains the final overlap authority. Existing dedicated PostgreSQL suite passes overlap, adjacency, facility isolation, UTC, and append-only trigger checks.

@@ -10,7 +10,7 @@ Track status: `NOT_STARTED` → `IN_PROGRESS` → `IN_REVIEW` → `DONE`, only D
 | 3 | Google auth | OIDC callback, domain+verified email gate, roles, session, protected route, admin scope | FR-001 + security cases | IN_REVIEW |
 | 4 | Availability & booking | Occupancy constraint; calendar; form wizard; private PDF; idempotency; pending status | FR-004/005, validation+concurrency tests | IN_REVIEW |
 | 5 | Admin review | Admin dashboard shell, scoped queues, approve/reject, closure block, audit events | FR-007, EX-002, 2-admin race test | IN_REVIEW |
-| 6 | History & tickets | status history, cancellations, notifications, e-ticket PDF QR verification | FR-008, EX-001/003/004 integration & privacy | NOT_STARTED |
+| 6 | History & tickets | status history, cancellations, notifications, e-ticket PDF QR verification | FR-008, EX-001/003/004 integration & privacy | IN_REVIEW |
 | 7 | Enhancement | Recommendations, summary dashboard, UX optimization | FR-006/009, performance and usability tests | NOT_STARTED |
 | 8 | Release | Staging end-to-end, backups, release docs, deployment and handoff | Must-case PASS, no high severity defects | NOT_STARTED |
 
@@ -48,6 +48,12 @@ Track status: `NOT_STARTED` → `IN_PROGRESS` → `IN_REVIEW` → `DONE`, only D
 - Added responsive calendar, availability detail, three-step booking wizard, confirmation, history, and detail routes. The UI refreshes availability on a 30-second interval/focus and presents server conflicts as validation feedback.
 - Latest verification is recorded in the session handoff: backend suite **38 passed/283 assertions, 0 skipped**; focused PostgreSQL suite **5 passed/6 assertions**; Pint, frontend build, lint, and `git diff --check` pass. No tests or migrations targeted `petak`.
 - Chromium integration against the real Laravel API and isolated PostgreSQL database passed at 402px and 1280px: keyboard calendar navigation, booking wizard, closure conflict, conflict recovery, successful submission, history, and detail all worked without horizontal overflow. Keep Sprint 4 `IN_REVIEW` until the broader Firefox/Safari coverage under NFR-007 is verified or explicitly blocked.
+
+## Sprint 6 — implementation in review
+- Added owner-only cancellation, on-demand private e-ticket PDF/QR, a scoped database-notification inbox, public rate-limited QR verification, and scheduled completion that preserves historical occupancy.
+- Added encrypted ticket-token storage and a notifications migration; updated API, business-rule, data-model, security, and event/notification documentation.
+- Verification against `petak_sprint4_test`: **57 backend tests passed (624 assertions)**; Sprint 6 lifecycle subset **10 passed (94 assertions)**; Pint, frontend lint/build, Composer audit, and `git diff --check` pass. The main `petak` database was not used.
+- Chromium at 402px verified the public invalid-ticket state with the live SPA/API and anonymous notifications access redirect. Authenticated lifecycle/inbox browser flows are blocked without an isolated Google test account. Firefox/Safari and the two-admin simultaneous-approval race remain outstanding gates; see `session-handoff.md`.
 
 ## Vertical-slice work item template
 - **Requirement:** FR/EX IDs, owner, linked Figma node.
