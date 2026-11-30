@@ -17,6 +17,7 @@ Based on source FR-001..FR-009 and NFR-001..NFR-007. Additions are prefixed `EX-
 | EX-002 | Must | Admin CRUD facilities and closures | Audit log, scope check; old booking history preserved |
 | EX-003 | Must | Logged-in user can cancel pending/approved before start | Valid state transition; reopening availability |
 | EX-004 | Must | Verify QR e-ticket using opaque token | Only minimal, non-sensitive fields shown |
+| EX-005 | Should | Sarpras admins publish and cancel public campus-event information separately from bookings | Public feed contains only upcoming, uncancelled events; creation is limited to active facilities in admin scope |
 
 ## Nonfunctional
 - **NFR-001 Security:** secure OAuth redirect/state/nonce/ID token validation; httpOnly session cookie; CSRF; rate limits; RBAC and object ownership; server-side MIME/size checks and private storage; passwords **not stored locally**.

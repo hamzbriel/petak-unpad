@@ -24,6 +24,7 @@
 | D-018 | Only buildings/rooms managed by approved Unpad unit are bookable; event/field examples in mockup are demo content unless admitted to inventory | Resolves scope mismatch |
 | D-019 | QR ticket verification reveals limited event/facility/date/status only, with unguessable token | Safer field validation |
 | D-020 | One app repo; dev environments via local PHP/Node/Postgres or optional Docker | Low overhead; deployment flexibility |
+| D-021 | Public campus events use a separate Sarpras-managed record, not booking data; each event is linked to an active facility in the admin's scope | No booking is published without approval; the public feed exposes only event title, description, facility name, and schedule |
 
 ## Configuration decisions requiring operational verification
 Actual policy for eligible Google Workspace accounts, university OAuth consent/client setup, facility operating hours, lead time, document type/size, delegated approval powers, storage retention, official ticket validity and whether Sarpras may use sandbox test identities. Changes require explicit approval and ADR update; code must not silently loosen policies.
