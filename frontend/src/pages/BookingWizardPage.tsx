@@ -32,8 +32,19 @@ type FieldErrors = Partial<Record<BookingField, string>>;
 
 const initialDate = jakartaTodayKey();
 
-function initialForm(facilityId: string | null, date: string | null): BookingForm {
+function initialForm(
+  facilityId: string | null,
+  date: string | null,
+  startsAt: string | null,
+  endsAt: string | null,
+  participants: string | null,
+): BookingForm {
   const requestedDate = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : addCalendarDays(initialDate, 2);
+  const requestedStartsAt = startsAt && /^\d{2}:\d{2}$/.test(startsAt) ? startsAt : '09:00';
+  const requestedEndsAt = endsAt && /^\d{2}:\d{2}$/.test(endsAt) ? endsAt : '10:00';
+  const requestedParticipants = participants && /^\d+$/.test(participants) && Number(participants) > 0
+    ? participants
+    : '1';
 
   return {
     facility_id: facilityId ?? '',
@@ -41,11 +52,11 @@ function initialForm(facilityId: string | null, date: string | null): BookingFor
     organizer: '',
     pic_name: '',
     pic_campus_id: '',
-    participants: '1',
+    participants: requestedParticipants,
     description: '',
     date: requestedDate,
-    starts_at: '09:00',
-    ends_at: '10:00',
+    starts_at: requestedStartsAt,
+    ends_at: requestedEndsAt,
   };
 }
 
@@ -74,6 +85,9 @@ export function BookingWizardPage() {
   const [form, setForm] = useState(() => initialForm(
     searchParams.get('facility_id'),
     searchParams.get('date'),
+    searchParams.get('starts_at'),
+    searchParams.get('ends_at'),
+    searchParams.get('participants'),
   ));
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [facilitiesError, setFacilitiesError] = useState<string | null>(null);

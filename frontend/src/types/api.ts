@@ -73,6 +73,22 @@ export interface FacilitiesApiResponse {
   };
 }
 
+export interface RecommendedFacility extends Facility {
+  pending_count: number;
+  matched_amenity_count: number;
+}
+
+export interface RecommendationsResponse {
+  data: RecommendedFacility[];
+  meta: {
+    participants: number;
+    start_at: string;
+    end_at: string;
+    timezone: 'Asia/Jakarta';
+    result_count: number;
+  };
+}
+
 export interface LocationsApiResponse {
   data: FacilityLocation[];
 }
@@ -237,4 +253,35 @@ export interface FacilityClosure {
   ends_at: string;
   reason: string;
   cancelled_at: string | null;
+}
+
+export interface CampusEvent {
+  id: string;
+  title: string;
+  description: string | null;
+  facility_name: string;
+  starts_at: string;
+  ends_at: string;
+}
+
+export interface CampusEventsResponse {
+  data: CampusEvent[];
+  meta: {
+    total: number;
+    per_page: number;
+    timezone: string;
+  };
+}
+
+export interface AdminCampusEvent extends CampusEvent {
+  facility_id: string;
+  cancelled_at: string | null;
+}
+
+export interface AdminCampusEventsResponse {
+  data: AdminCampusEvent[];
+  meta: {
+    total: number;
+    facilities: { id: string; name: string }[];
+  };
 }
