@@ -13,6 +13,8 @@ import type {
   AdminBookingSummary,
   AdminBookingDetail,
   FacilityClosure,
+  NotificationsResponse,
+  PublicTicketVerification,
 } from '../types/api';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
@@ -218,6 +220,33 @@ export async function fetchBooking(bookingId: string): Promise<{ data: Booking }
   return requestJson(`/bookings/${encodeURIComponent(bookingId)}`);
 }
 
+export async function cancelBooking(bookingId: string, reason?: string): Promise<{ data: Pick<Booking, 'id' | 'status' | 'can_cancel' | 'ticket_available'> }> {
+  return sessionMutation(`/bookings/${encodeURIComponent(bookingId)}/cancel`, 'POST', { reason });
+}
+
+export async function downloadBookingTicketPdf(bookingId: string): Promise<Blob> {
+  return fetchPrivatePdf(`/bookings/${encodeURIComponent(bookingId)}/ticket.pdf`);
+}
+
+export async function fetchNotifications(params: {
+  page?: number;
+  per_page?: number;
+} = {}): Promise<NotificationsResponse> {
+  return requestJson(`/notifications${buildQuery(params)}`);
+}
+
+export async function markNotificationRead(notificationId: string): Promise<{ data: { id: string; read_at: string } }> {
+  return sessionMutation(`/notifications/${encodeURIComponent(notificationId)}/read`, 'PATCH');
+}
+
+export async function markAllNotificationsRead(): Promise<{ data: { unread_count: number } }> {
+  return sessionMutation('/notifications/read-all', 'POST');
+}
+
+export async function verifyPublicTicket(token: string): Promise<{ data: PublicTicketVerification }> {
+  return requestJson(`/public/tickets/verify/${encodeURIComponent(token)}`);
+}
+
 export async function downloadBookingDocument(bookingId: string): Promise<Blob> {
   return fetchPrivatePdf(`/bookings/${encodeURIComponent(bookingId)}/document`);
 }
@@ -250,6 +279,18 @@ async function adminMutation<T>(path: string, body: object = {}): Promise<T> {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(body),
+  });
+}
+
+async function sessionMutation<T>(path: string, method: 'POST' | 'PATCH', body?: object): Promise<T> {
+  const csrfToken = await ensureCsrfCookie();
+  return requestJson<T>(path, {
+    method,
+    headers: {
+      'X-XSRF-TOKEN': csrfToken,
+      'Content-Type': 'application/json',
+    },
+    body: body ? JSON.stringify(body) : undefined,
   });
 }
 

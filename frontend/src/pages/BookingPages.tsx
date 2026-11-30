@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Button, Card, EmptyState, ErrorState, LoadingState, StatusIndicator } from '../components/ui';
+import { Button, Card, Dialog, EmptyState, ErrorState, LoadingState, StatusIndicator, Textarea } from '../components/ui';
 import { PdfDocumentPreview } from '../components/PdfDocumentPreview';
-import { ApiError, downloadBookingDocument, fetchBooking, fetchBookings, previewBookingDocument } from '../lib/api';
+import { ApiError, cancelBooking, downloadBookingDocument, fetchBooking, fetchBookings, previewBookingDocument } from '../lib/api';
 import { formatJakartaDate, formatJakartaTime } from '../lib/jakartaTime';
 import type { Booking, BookingStatus, BookingSummary } from '../types/api';
 import '../features/bookings/bookings.css';
@@ -227,6 +227,10 @@ export function BookingDetailPage() {
   } | null>(null);
   const [documentError, setDocumentError] = useState<string | null>(null);
   const [downloading, setDownloading] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelReason, setCancelReason] = useState('');
+  const [cancelError, setCancelError] = useState<string | null>(null);
+  const [canceling, setCanceling] = useState(false);
   const currentResult = result?.bookingId === bookingId ? result : null;
   const booking = currentResult?.booking ?? null;
   const loading = Boolean(bookingId) && currentResult === null;
@@ -287,6 +291,28 @@ export function BookingDetailPage() {
     }
   }
 
+  async function handleCancelBooking() {
+    if (!bookingId || !booking || canceling) {
+      return;
+    }
+
+    setCanceling(true);
+    setCancelError(null);
+    try {
+      await cancelBooking(bookingId, cancelReason.trim() || undefined);
+      const response = await fetchBooking(bookingId);
+      setResult({ bookingId, booking: response.data, error: null });
+      setCancelOpen(false);
+      setCancelReason('');
+    } catch (cause) {
+      setCancelError(cause instanceof ApiError && cause.status === 409
+        ? cause.message
+        : 'Peminjaman tidak dapat dibatalkan. Coba lagi atau muat ulang halaman.');
+    } finally {
+      setCanceling(false);
+    }
+  }
+
   if (loading) {
     return <LoadingState label="Memuat detail pengajuan..." />;
   }
@@ -319,6 +345,7 @@ export function BookingDetailPage() {
           <div><dt>Tanggal</dt><dd>{formatJakartaDate(booking.starts_at, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</dd></div>
           <div><dt>Waktu</dt><dd>{formatJakartaTime(booking.starts_at)}–{formatJakartaTime(booking.ends_at)} WIB</dd></div>
           {booking.description && <div><dt>Deskripsi</dt><dd>{booking.description}</dd></div>}
+          {booking.rejection_reason && <div><dt>Alasan penolakan</dt><dd>{booking.rejection_reason}</dd></div>}
         </dl>
         <section className="booking-detail__timeline" aria-labelledby="booking-timeline-title">
           <h3 id="booking-timeline-title">Riwayat status</h3>
@@ -348,9 +375,53 @@ export function BookingDetailPage() {
           </div>
         )}
         {documentError && <p className="booking-form__message" role="alert">{documentError}</p>}
-        <p className="booking-detail__notice">
-          E-ticket hanya tersedia setelah pengajuan berstatus Disetujui.
-        </p>
+        <div className="booking-detail__actions">
+          {booking.ticket_available ? (
+            <Link className="button button--primary" to={`/app/bookings/${encodeURIComponent(booking.id)}/ticket`}>
+              Lihat E-Ticket
+            </Link>
+          ) : (
+            <p className="booking-detail__notice">
+              E-ticket hanya tersedia setelah pengajuan berstatus Disetujui.
+            </p>
+          )}
+          {booking.can_cancel && (
+            <Button variant="outline" className="booking-detail__cancel" onClick={() => {
+              setCancelError(null);
+              setCancelOpen(true);
+            }}>
+              Batalkan peminjaman
+            </Button>
+          )}
+        </div>
+        <Dialog
+          open={cancelOpen}
+          onClose={() => {
+            if (!canceling) {
+              setCancelOpen(false);
+            }
+          }}
+          title="Batalkan peminjaman?"
+          className="booking-cancel-dialog"
+        >
+          <p>Jadwal yang sudah disetujui akan dilepas agar dapat digunakan kembali.</p>
+          <Textarea
+            label="Alasan pembatalan (opsional)"
+            helperText="Maksimal 500 karakter."
+            maxLength={500}
+            value={cancelReason}
+            onChange={(event) => setCancelReason(event.target.value)}
+          />
+          {cancelError && <p className="booking-form__message" role="alert">{cancelError}</p>}
+          <div className="booking-cancel-dialog__actions">
+            <Button variant="outline" onClick={() => setCancelOpen(false)} disabled={canceling}>
+              Kembali
+            </Button>
+            <Button onClick={() => void handleCancelBooking()} disabled={canceling}>
+              {canceling ? 'Membatalkan...' : 'Ya, batalkan'}
+            </Button>
+          </div>
+        </Dialog>
       </Card>
     </div>
   );

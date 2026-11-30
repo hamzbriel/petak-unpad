@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import historyIcon from '../assets/icons/history.svg';
 import homeIcon from '../assets/icons/home.svg';
+import notificationIcon from '../assets/icons/notifications.svg';
 import profileIcon from '../assets/icons/profile.svg';
 import searchIcon from '../assets/icons/search.svg';
 import { BrandLogo } from './BrandLogo';
@@ -72,6 +73,9 @@ function ShellHeader() {
         </div>
         {user ? (
           <div className="app-header__account">
+            <Link className="app-header__notifications" to="/app/notifications" aria-label="Notifikasi" title="Notifikasi">
+              <img src={notificationIcon} alt="" aria-hidden="true" />
+            </Link>
             <span className="app-header__account-name">{user.display_name}</span>
             <Button
               variant="outline"

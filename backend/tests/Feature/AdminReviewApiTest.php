@@ -7,6 +7,7 @@ use App\Models\BookingDocument;
 use App\Models\Facility;
 use App\Models\FacilityClosure;
 use App\Models\OccupancyBlock;
+use App\Models\TicketVerification;
 use App\Models\User;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
@@ -157,7 +158,11 @@ class AdminReviewApiTest extends TestCase
         $this->assertSame($this->admin->id, $booking->reviewed_by);
         $this->assertDatabaseCount('occupancy_blocks', 1);
         $this->assertDatabaseCount('ticket_verifications', 1);
+        $ticket = TicketVerification::query()->whereKey($booking->id)->firstOrFail();
+        $this->assertSame(64, strlen($ticket->token_encrypted));
+        $this->assertNotSame($ticket->token_hash, $ticket->token_encrypted);
         $this->assertDatabaseCount('booking_status_events', 2);
+        $this->assertDatabaseCount('notifications', 1);
         $this->assertDatabaseHas('audit_logs', [
             'actor_user_id' => $this->admin->id,
             'action' => 'BOOKING_APPROVED',

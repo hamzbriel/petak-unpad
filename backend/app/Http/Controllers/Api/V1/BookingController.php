@@ -9,6 +9,7 @@ use App\Models\BookingDocument;
 use App\Models\Facility;
 use App\Models\OccupancyBlock;
 use App\Models\User;
+use App\Notifications\BookingStatusNotification;
 use App\Services\BookingRules;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
@@ -205,6 +206,12 @@ class BookingController extends Controller
                     'created_at' => now('UTC'),
                 ]);
 
+                $booking->setRelation('facility', $facility);
+                $user->notify(new BookingStatusNotification(
+                    $booking,
+                    "{$booking->title} menunggu verifikasi Tim Sarpras.",
+                ));
+
                 return $booking->load(['facility:id,name', 'document:id,original_filename,size_bytes', 'statusEvents']);
             });
         } catch (QueryException $exception) {
@@ -391,6 +398,7 @@ class BookingController extends Controller
             'pic_name' => $booking->pic_name,
             'pic_campus_id' => $booking->pic_campus_id,
             'description' => $booking->description,
+            'rejection_reason' => $booking->rejection_reason,
             'status_events' => $booking->statusEvents
                 ->map(fn ($event): array => [
                     'from_status' => $event->from_status,
@@ -398,8 +406,10 @@ class BookingController extends Controller
                     'created_at' => $event->created_at->utc()->toISOString(),
                     'reason' => $event->reason,
                 ])->all(),
-            'can_cancel' => $booking->status === Booking::STATUS_PENDING
-                && $booking->starts_at->isFuture(),
+            'can_cancel' => in_array($booking->status, [
+                Booking::STATUS_PENDING,
+                Booking::STATUS_APPROVED,
+            ], true) && $booking->starts_at->isFuture(),
             'ticket_available' => $booking->status === Booking::STATUS_APPROVED,
         ];
     }

@@ -9,6 +9,7 @@ use App\Models\FacilityClosure;
 use App\Models\OccupancyBlock;
 use App\Models\TicketVerification;
 use App\Models\User;
+use App\Notifications\BookingStatusNotification;
 use App\Services\BookingRules;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
@@ -183,6 +184,7 @@ class AdminController extends Controller
                     ['booking_id' => $locked->id],
                     [
                         'token_hash' => hash('sha256', $rawToken),
+                        'token_encrypted' => $rawToken,
                         'issued_at' => now('UTC'),
                         'revoked_at' => null,
                     ],
@@ -201,6 +203,11 @@ class AdminController extends Controller
                     'reason' => null,
                     'created_at' => now('UTC'),
                 ]);
+                $locked->setRelation('facility', $facility);
+                $locked->user()->firstOrFail()->notify(new BookingStatusNotification(
+                    $locked,
+                    "{$locked->title} di {$facility->name} disetujui. E-ticket sudah terbit.",
+                ));
                 $this->audit($admin, 'BOOKING_APPROVED', $locked, [
                     'facility_id' => $locked->facility_id,
                     'occupancy_block_id' => $occupancy->id,
@@ -258,6 +265,12 @@ class AdminController extends Controller
                     'reason' => trim($validated['reason']),
                     'created_at' => now('UTC'),
                 ]);
+                $locked->setRelation('facility', $locked->facility()->firstOrFail());
+                $locked->user()->firstOrFail()->notify(new BookingStatusNotification(
+                    $locked,
+                    "{$locked->title} ditolak.",
+                    trim($validated['reason']),
+                ));
                 $this->audit($admin, 'BOOKING_REJECTED', $locked, [
                     'facility_id' => $locked->facility_id,
                 ]);

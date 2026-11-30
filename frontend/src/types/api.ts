@@ -140,6 +140,7 @@ export interface Booking {
   pic_campus_id: string;
   participants: number;
   description: string | null;
+  rejection_reason: string | null;
   starts_at: string;
   ends_at: string;
   document_name: string | null;
@@ -161,6 +162,43 @@ export interface BookingSummary {
   ends_at: string;
   document_name: string | null;
   submitted_at: string;
+}
+
+export interface BookingNotificationData {
+  booking_id: string;
+  ticket_number: string;
+  title: string;
+  facility_name: string | null;
+  status: BookingStatus;
+  message: string;
+  reason: string | null;
+}
+
+export interface UserNotification {
+  id: string;
+  type: string;
+  data: BookingNotificationData;
+  read_at: string | null;
+  created_at: string;
+}
+
+export interface NotificationsResponse {
+  data: UserNotification[];
+  meta: {
+    current_page: number;
+    per_page: number;
+    total: number;
+    unread_count: number;
+  };
+}
+
+export interface PublicTicketVerification {
+  valid: boolean;
+  status: BookingStatus | 'INVALID';
+  facility_name: string | null;
+  title: string | null;
+  starts_at: string | null;
+  ends_at: string | null;
 }
 
 export interface PaginatedResponse<T> {

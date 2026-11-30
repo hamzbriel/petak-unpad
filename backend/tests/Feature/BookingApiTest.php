@@ -62,6 +62,7 @@ class BookingApiTest extends TestCase
         $this->assertDatabaseCount('bookings', 1);
         $this->assertDatabaseCount('booking_documents', 1);
         $this->assertDatabaseCount('booking_status_events', 1);
+        $this->assertDatabaseCount('notifications', 1);
         $this->assertDatabaseCount('occupancy_blocks', 0);
         Storage::disk('local')->assertExists(Booking::query()->firstOrFail()->document->storage_path);
     }
