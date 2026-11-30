@@ -1,5 +1,12 @@
 # Documentation change log
 
+## 2026-11-30 — Sprint 6 history, notifications and e-tickets
+- Added owner-only cancellation with atomic occupancy release and QR revocation, on-demand private e-ticket PDF generation, and a rate-limited public verifier.
+- Added owner-scoped database notification inbox/read actions and scheduled completion of expired approved bookings while retaining historical occupancy.
+- Added encrypted ticket-token storage and notifications schema; documented lifecycle APIs, token privacy, state transitions and Sprint 6 acceptance evidence.
+- Applied compatible Composer security patch updates identified during the dependency audit; validation results are recorded in the Sprint 6 handoff.
+- After the runtime reported missing Sprint 6 schema, verified the active database was `petak` and applied only the additive Sprint 6 migration; confirmed the notification table and encrypted-token column are present without resetting or deleting data.
+
 ## 2026-11-30 — Closure date range and private PDF preview
 - Closure rows now show both start and end dates when a closure crosses calendar days.
 - Added authenticated inline preview for uploaded PDFs in user booking details and admin review, retaining the existing download action.

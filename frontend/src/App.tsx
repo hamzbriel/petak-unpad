@@ -13,6 +13,8 @@ import { CalendarPage } from './pages/CalendarPage';
 import { BookingWizardPage } from './pages/BookingWizardPage';
 import { BookingDetailPage, BookingHistoryPage, BookingSubmittedPage } from './pages/BookingPages';
 import { AdminBookingDetailPage, AdminBookingsPage, AdminClosuresPage, AdminDashboardPage } from './pages/AdminPages';
+import { NotificationsPage } from './pages/NotificationsPage';
+import { ETicketPage, TicketVerificationPage } from './pages/TicketPages';
 
 function App() {
   return (
@@ -24,6 +26,7 @@ function App() {
           <Route element={<AppShell />}>
             <Route index element={<HomePage />} />
             <Route path="forbidden" element={<ForbiddenPage />} />
+            <Route path="tickets/verify/:token" element={<TicketVerificationPage />} />
             <Route element={<RequireAuth />}>
               <Route path="app" element={<HomePage />} />
               <Route path="app/facilities" element={<FacilitiesPage />} />
@@ -43,16 +46,7 @@ function App() {
               <Route path="app/bookings/new" element={<BookingWizardPage />} />
               <Route path="app/bookings" element={<BookingHistoryPage />} />
               <Route path="app/bookings/:bookingId/submitted" element={<BookingSubmittedPage />} />
-              <Route
-                path="app/bookings/:bookingId/ticket"
-                element={
-                  <PlaceholderPage
-                    title="E-ticket"
-                    description="E-ticket hanya akan ditampilkan untuk peminjaman yang telah disetujui."
-                    status="Direncanakan"
-                  />
-                }
-              />
+              <Route path="app/bookings/:bookingId/ticket" element={<ETicketPage />} />
               <Route path="app/bookings/:bookingId" element={<BookingDetailPage />} />
               <Route
                 path="app/profile"
@@ -64,16 +58,7 @@ function App() {
                   />
                 }
               />
-              <Route
-                path="app/notifications"
-                element={
-                  <PlaceholderPage
-                    title="Notifikasi"
-                    description="Notifikasi akan tersedia setelah integrasi API."
-                    status="Direncanakan"
-                  />
-                }
-              />
+              <Route path="app/notifications" element={<NotificationsPage />} />
               <Route element={<RequireRole role="SARPRAS_ADMIN" />}>
                 <Route path="admin" element={<AdminDashboardPage />} />
                 <Route path="admin/bookings" element={<AdminBookingsPage />} />

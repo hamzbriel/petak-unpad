@@ -1,3 +1,39 @@
+# Sprint 6 handoff — history, cancellation, notifications and e-tickets
+
+## Status
+**IN_REVIEW.** Implementation and automated gates pass against the isolated PostgreSQL database `petak_sprint4_test`. Keep the sprint in review because authenticated browser coverage, Firefox/Safari, and the two-admin simultaneous approval race are not verified.
+
+## Delivered
+- Owner-only cancellation for PENDING/APPROVED bookings before start. Approved cancellation deactivates occupancy and revokes QR in the same transaction; status history remains append-only.
+- On-demand private inline PDF e-ticket with a QR verifier URL. Verification tokens are SHA-256 hashed for lookup and stored encrypted for repeat ticket rendering.
+- Owner-scoped database notification inbox, per-item/all-read actions, and notification writes for submission, review decisions, cancellation, and scheduled completion.
+- Public verifier with a 30/minute limit and a privacy-limited result. Unknown tokens return a generic invalid-ticket shape.
+- `bookings:complete-expired`, scheduled each minute, marks elapsed approvals COMPLETED while preserving historical occupancy.
+- Added migration `2026_12_01_000001_add_encrypted_ticket_tokens_and_notifications`; it was applied to the isolated test database for automated verification.
+- Updated API, business-rule, data-model, security, event/notification, acceptance, implementation-plan, and changelog documentation.
+
+## Verification
+- Before automated tests/migration, the configured target was explicitly checked as `petak_sprint4_test`; user row count was 0. Later, after the runtime issue was reported, the active DB was read-only verified as `petak` with the migration pending, then only this additive migration was applied. Verification confirmed the database is `petak`, `notifications` exists, and `ticket_verifications.token_encrypted` exists; no reset, drop, truncate, or data deletion was performed.
+- Full backend: `php artisan test` — **57 passed, 624 assertions**. Sprint 6 lifecycle subset — **10 passed, 94 assertions**.
+- `vendor/bin/pint --test`: PASS.
+- Frontend `npm run lint`: PASS.
+- Frontend `npm run build` (TypeScript build + Vite): PASS.
+- `composer audit`: PASS, no remaining advisories after compatible patch updates to Laravel, Symfony, phpseclib and related lockfile dependencies.
+- `git diff --check`: PASS (Git printed only line-ending normalization warnings for two Markdown files).
+- Browser: Chromium at 402px used the local React app and Laravel API connected to `petak_sprint4_test`. The public invalid-QR state rendered from the API response; anonymous `/app/notifications` redirected to `/login`. Correct `localhost` origin matched configured CORS.
+
+## Blocked / outstanding
+1. Authenticated browser tests for user cancellation, ticket PDF/QR display and notification read actions are **BLOCKED** because no isolated Google test tenancy/session is available. Automated backend coverage passes; this is not browser proof.
+2. No simultaneous two-admin approval race was run. Existing PostgreSQL exclusion tests prove overlap rejection, but they do not prove the two-request race scenario; this remains a Sprint 5 acceptance gate.
+3. Firefox and Safari responsive/browser acceptance under NFR-007 was not run.
+4. No commit was created. Current branch: `feat/sprint-6-history-tickets`.
+
+## Next actions
+1. Provision an isolated eligible Google test account and complete authenticated user/browser flows against the isolated database.
+2. Add/run a deterministic simultaneous approval test with separate PostgreSQL connections and assert one winner/one conflict.
+3. Run browser acceptance in Firefox/Safari or record an approved waiver.
+4. Keep Sprint 6 **IN_REVIEW** until these gates are resolved.
+
 # Sprint 5 handoff — admin review and approval
 
 ## Status

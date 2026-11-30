@@ -1691,6 +1691,31 @@ p {
   gap: var(--space-2);
 }
 
+.app-header__notifications {
+  display: inline-flex;
+  width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-card);
+  text-decoration: none;
+}
+
+.app-header__notifications:hover {
+  background: var(--color-surface-subtle);
+}
+
+.app-header__notifications img {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.app-header__notifications:focus-visible {
+  outline: 2px solid #a65500;
+  outline-offset: 2px;
+}
+
 .app-header__account-name {
   max-width: 180px;
   overflow: hidden;

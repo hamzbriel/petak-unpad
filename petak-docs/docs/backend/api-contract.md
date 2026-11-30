@@ -1,6 +1,6 @@
 # REST API Contract — `/api/v1` (v1 baseline)
 
-**JSON keys:** snake_case. **Times:** ISO 8601 UTC. **Identifiers:** UUID in `id`; human-readable `ticket_number` separately. **Authentication:** Sanctum stateful session cookie + CSRF. `/auth/google/*` web routes used for browser redirects. All `/api/v1/*` below require login except `GET /public/tickets/verify/:token`, health if enabled.
+**JSON keys:** snake_case. **Times:** ISO 8601 UTC. **Identifiers:** UUID in `id`; human-readable `ticket_number` separately. **Authentication:** Sanctum stateful session cookie + CSRF. `/auth/google/*` web routes used for browser redirects. All `/api/v1/*` below require login except health and `GET /public/tickets/verify/:token`.
 
 ## Envelope
 Successful single resource: `{"data": {...}}`; collection: `{"data": [...], "meta": {"current_page":1,"per_page":20,"total":1}}`. Error: `{"error":{"code":"BOOKING_CONFLICT","message":"Jadwal tidak tersedia.","details":{}}}`; form validation `details.fields` maps field names to message arrays. Use HTTP 401 unauthenticated, 403 role/ownership, 404 hidden resource, 409 state/conflict, 422 validation, 429 limit, 500 unexpected.
@@ -28,7 +28,7 @@ The OAuth redirect and callback use Laravel web/session routes, not JSON API rou
 | GET | `/api/v1/recommendations` | `participants,start_at,end_at,location_id?,amenity_ids[]?` |
 | GET | `/api/v1/events` | Optional informational events from approved records/admin-managed public events; v1 may use approved events if privacy permission flag true |
 
-Sprint 4 active booking endpoints are availability, calendar, booking create/list/detail, and owner-authorized document download. Cancellation, ticket PDF, notifications, recommendations, events, admin review, closures, and QR verification below remain planned contracts until their sprint is implemented.
+Sprint 4 active booking endpoints are availability, calendar, booking create/list/detail, and owner-authorized document download. Sprint 6 implements cancellation, on-demand e-ticket PDF, database notifications, and public QR verification. Recommendations and informational events remain planned.
 
 Availability responses include `facility_id`, `facility_name`, `timezone: "Asia/Jakarta"`, the queried range, `operating_hours`, `blocked_intervals[]` (`starts_at`, `ends_at`, `type`, generic `label`), and `pending_count`. Pending requests are informational only and do not reserve a slot. The calendar response is `{data: CalendarEvent[], meta: {timezone,start_at,end_at}}`.
 
@@ -38,10 +38,10 @@ Availability responses include `facility_id`, `facility_name`, `timezone: "Asia/
 | POST | `/api/v1/bookings` | `multipart/form-data`, required `Idempotency-Key` header; creates PENDING |
 | GET | `/api/v1/bookings` | `status?,page,per_page`; only own |
 | GET | `/api/v1/bookings/{id}` | Booking detail + status events, own only |
-| POST | `/api/v1/bookings/{id}/cancel` | Planned for Sprint 6: optional `reason`; own, before start, only pending/approved |
+| POST | `/api/v1/bookings/{id}/cancel` | Optional `reason`; own, before start, only pending/approved |
 | GET | `/api/v1/bookings/{id}/document` | authorized PDF download/stream |
 | GET | `/api/v1/bookings/{id}/document/preview` | owner-authorized inline PDF preview |
-| GET | `/api/v1/bookings/{id}/ticket.pdf` | Planned for Sprint 6: only approved booking; authenticated download |
+| GET | `/api/v1/bookings/{id}/ticket.pdf` | On-demand inline PDF; owner only, approved booking only |
 
 ### Create booking request
 `facility_id` UUID; `title` string 3–150; `organizer` string 2–150; `pic_name` string 2–150; `pic_campus_id` string 4–32; `participants` integer positive and within facility capacity; `description` string up to 3000; `starts_at`,`ends_at` ISO 8601; `document` PDF ≤10 MiB. `Idempotency-Key` is 8–128 characters from `[A-Za-z0-9._:-]`. The server validates PDF MIME and `%PDF-` signature, stores an opaque filename on private storage, and takes `user_id` from the session. A new request returns `201`; the same key and payload replays the prior booking with `200`, while the same key with a different payload returns `409 IDEMPOTENCY_MISMATCH`. Validation failure persists neither booking nor document.
@@ -67,7 +67,7 @@ Availability responses include `facility_id`, `facility_name`, `timezone: "Asia/
 The ticket example is illustrative. Issued numbers use `PTK-<UTC date>-<random suffix>` and are protected by a database unique constraint.
 
 ## Notifications
-`GET /api/v1/notifications?page=...`; `PATCH /api/v1/notifications/{id}/read`; `POST /api/v1/notifications/read-all`. Only current user's notifications.
+`GET /api/v1/notifications?page=...&per_page=...` returns the current user's notifications in `{data:[{id,type,data,read_at,created_at}],meta:{current_page,per_page,total,unread_count}}`. `PATCH /api/v1/notifications/{id}/read` and `POST /api/v1/notifications/read-all` only mutate the current user's records. The API uses the database notification channel; the SPA polls while open.
 
 ## Sarpras admin (requires role + facility scope)
 | Method | Path | Purpose |
@@ -91,7 +91,14 @@ The ticket example is illustrative. Issued numbers use `PTK-<UTC date>-<random s
 - User and admin document previews stream the private PDF inline after the same ownership/facility-scope checks as downloads. Responses disable caching and set `X-Content-Type-Options: nosniff`.
 
 ## QR verifier
-`GET /api/v1/public/tickets/verify/{opaque_token}` (rate-limited; no auth) → limited `{valid,status,facility_name,title,starts_at,ends_at}` or generic invalid, no user's NPM/email/phone/proposal. Never expose token hash. Must validate approved status and token not revoked.
+`GET /api/v1/public/tickets/verify/{opaque_token}` (30 requests/minute; no auth) → limited `{valid,status,facility_name,title,starts_at,ends_at}` or generic invalid, no user's NPM/email/phone/proposal. The QR token is generated on ticket request; only its SHA-256 hash is used for lookup and a Laravel-encrypted copy is retained to render the ticket again. Never expose the hash or encrypted value. Validity requires an unrevoked token, APPROVED status, and current time within the half-open booking interval.
+
+## Sprint 6 implemented behavior
+- `POST /bookings/{id}/cancel` locks the owner's booking, accepts only PENDING/APPROVED before start, appends the immutable status event, and returns 409 for invalid state/window. Cancelling an approved booking deactivates its occupancy block and revokes its QR token in the same transaction. The optional reason is trimmed and capped at 500 characters.
+- `GET /bookings/{id}/ticket.pdf` checks ownership and APPROVED status, creates or reuses the QR verification token, and streams a private, no-store PDF inline. Ticket contents are rendered on demand; no public storage URL is created.
+- Booking submission, admin decision, owner cancellation, and scheduled completion create database notifications within their state-change transaction. The notification feed and read-state endpoints are owner-scoped.
+- `bookings:complete-expired` marks APPROVED bookings COMPLETED after their end time, appends a status event, and retains the historical occupancy block.
+- The public verifier returns generic invalid data for unknown tokens; known tokens return only booking title, facility, status, schedule, and current validity. Cancellation revocation makes the QR invalid.
 
 ## API rules
 - Never return unauthorized document metadata beyond what current role needs.

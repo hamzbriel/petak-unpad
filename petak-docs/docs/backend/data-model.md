@@ -18,8 +18,8 @@ Catalog and booking PKs are UUID (`gen_random_uuid()`); the existing `users.id` 
 | `booking_documents` | `id`, `uploaded_by`, `storage_disk`, `storage_path`, `original_filename`, `mime`, `size_bytes`, `sha256` | PDF private, random storage name, authenticated owner-only download |
 | `booking_status_events` | `id`, `booking_id`, `from_status` nullable, `to_status`, `actor_user_id` nullable, `reason` nullable, `created_at` | append-only ordered timeline; PostgreSQL trigger rejects UPDATE/DELETE |
 | `facility_closures` | `id`, `facility_id`, `starts_at`, `ends_at`, `reason`, `created_by`, `cancelled_at` nullable | admin temporary unavailability; no overlap with approved booking |
-| `notifications` | Laravel database notification ID, `notifiable_id`, `type`, `data`, `read_at`, `created_at` | own notifications only |
-| `ticket_verifications` | `booking_id` unique, `token_hash` unique, `issued_at`, `revoked_at` nullable | store hash of opaque public QR token; raw token only in issued QR payload if regeneration strategy supports it |
+| `notifications` | Laravel database notification ID, `notifiable_id`, `type`, `data`, `read_at`, `created_at` | own notifications only; booking lifecycle writes persist with status changes |
+| `ticket_verifications` | `booking_id` unique, `token_hash` unique, `token_encrypted` nullable, `issued_at`, `revoked_at` nullable | hash supports verifier lookup; encrypted token supports regenerating an on-demand PDF; legacy rows may have no encrypted token until first ticket request |
 | `audit_logs` | `id`, `actor_user_id`, `action`, `subject_type`, `subject_id`, `metadata`, `created_at` | record admin mutations and authorization-related decisions |
 
 ## Important indexes
