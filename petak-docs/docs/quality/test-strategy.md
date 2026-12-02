@@ -2,6 +2,7 @@
 
 ## Test pyramid
 - **Backend unit:** time range overlap, booking policy, recommendations, status transitions.
+- **Booking duration policy:** verify positive sub-hour requests are accepted, multi-day reservations pass through 7×24 hours, requests beyond that cap fail, custom facility caps remain enforced, and overlapping occupancy is checked across the full continuous interval.
 - **Backend integration:** migrations, PostgreSQL exclusion, real transactions/concurrency, auth guard, storage permissions, API JSON shape.
 - **Campus events:** verify public feed filtering/privacy, scoped admin listing/creation/cancellation, audit records, invalid schedule errors, and repeated-cancel conflict; run feature tests against isolated SQLite `:memory:` or a dedicated PostgreSQL test DB, never the main `petak` database.
 - **Frontend unit:** Zod/stepper, error-state components, status badge, date conversion.

@@ -11,7 +11,7 @@
 | D-005 | Multiple pending requests may overlap; **only approved active booking** blocks a slot | Admin resolves competition at approval; notify rejected conflict separately |
 | D-006 | Approved overlap impossible via PostgreSQL exclusion constraint plus transactional approval | Safe against simultaneous approval |
 | D-007 | All times as UTC instant in DB; user displays Asia/Jakarta; `[start,end)` | No ambiguity at adjacent boundaries |
-| D-008 | Min booking duration 30 min; max 12 h; minimum lead time 24 h, maximum 90 days ahead; 15-min increments; booking hours 07:00–22:00 WIB | **Product assumptions**, configurable per facility and revise after Sarpras signoff |
+| D-008 | No minimum booking duration (end must be after start); maximum 7×24 hours per facility (10,080 min), with facility-specific lower caps allowed; minimum lead time 24 h, maximum 90 days ahead; start aligned to 15-minute increments; booking hours 07:00–22:00 WIB. Multi-day bookings continuously reserve the facility, including overnight and closed hours. | Approved by product owner on 2026-12-02; configurable facility policy; obtain Sarpras operational signoff before production |
 | D-009 | Participant count integer ≥ 1 and ≤ facility capacity; one PDF max 10 MiB | Secure, testable defaults; optional JPG/PNG deferred |
 | D-010 | Status read/poll every 30 s (and on focus/action) for MVP; Reverb later | Simple deployment; defined refresh target |
 | D-011 | Notifications in-app in MVP; email optional later | No unconfigured email server dependency |

@@ -1,5 +1,10 @@
 # Documentation change log
 
+## 2026-12-02 — Multi-day booking duration policy
+- Removed the minimum booking duration and set a 7×24-hour maximum, retaining lower per-facility caps and continuous occupancy across overnight/closed hours.
+- Added start/end date selection for booking and recommendation searches; updated booking date labels so multi-day ranges remain clear in history, admin review, and tickets.
+- Added an additive migration for existing catalog policies and documented the approved duration rules. The migration has not been applied to any database.
+
 ## 2026-12-01 — Public campus events
 - Added a separate `campus_events` store and public upcoming-event feed; admin create/cancel actions are limited to active facilities in the admin's scope and audited.
 - Connected the home page and Admin Sarpras events page to Laravel endpoints with loading, empty, retry/error, validation, and cancellation feedback.

@@ -8,7 +8,7 @@
 - Only facility `ACTIVE`, `bookable=true` and in approved Sarpras-managed inventory.
 - Every request targets **one** facility and contains title, organizer, PIC name and university ID text, participants, notes, start/end instants, PDF document.
 - Participants ≥1 and ≤ facility capacity; capacity changes cannot invalidate past records.
-- Default: 07:00–22:00 WIB; start aligned 15-minute interval, minimum 30 min, maximum 12 h; lead ≥24 h, horizon ≤90 d; configurable per facility. No past times. Slot end must be after start.
+- Default: 07:00–22:00 WIB; start aligned to a 15-minute interval; no minimum duration, but end must be after start; maximum duration is 7×24 hours (10,080 minutes), configurable per facility but never above 7 days; lead ≥24 h, horizon ≤90 d. Start and end must fall within the facility's operating hours. A multi-day request continuously reserves the facility for the entire `[start,end)` interval, including nights and closed days. No past times.
 - Upload must be real PDF (`application/pdf` plus signature validation), max 10 MiB; store random key outside public web root; scan if available; serve via authorization route.
 - Overlap formula `candidate_start < existing_end AND existing_start < candidate_end`; intervals half-open `[start,end)`. Example 09–11 and 11–13 **do not** overlap.
 - Pending bookings can overlap, but system warns requester that a slot is not guaranteed; approval requires fresh availability validation.
@@ -32,7 +32,7 @@
 - Admin can create CLOSED schedule intervals for maintenance/official use; closures must not conflict with already APPROVED bookings without an authorized rescheduling workflow (not in MVP).
 
 ## Recommendations
-Given participants, date, time window (required), and optional location/amenities, return ACTIVE, bookable, capacity-fitting, nonblocked facilities. Sort: required-amenities match → smallest sufficient capacity → same location preference → facility name. No ML.
+Given participants, start/end date and time (required, up to 7×24 hours), and optional location/amenities, return ACTIVE, bookable, capacity-fitting, nonblocked facilities. Apply each facility's duration cap and the same continuous-occupancy, operating-hour, lead-time, and booking-horizon rules as booking submission. Sort: required-amenities match → smallest sufficient capacity → same location preference → facility name. No ML.
 
 ## Informational campus events
 - Campus events are separate records and are never inferred from user bookings. Creating a booking does not publish an event.
