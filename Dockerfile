@@ -1,9 +1,10 @@
 FROM node:22-bookworm-slim AS frontend
 WORKDIR /build
-COPY frontend/package.json frontend/package-lock.json ./
+COPY package.json package-lock.json ./
+COPY frontend/package.json ./frontend/package.json
 RUN npm ci --no-audit --no-fund
-COPY frontend/ ./
-RUN npm run build
+COPY frontend/ ./frontend/
+RUN npm run build --workspace frontend
 
 FROM php:8.3-apache-bookworm AS runtime
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public \
@@ -22,7 +23,7 @@ RUN mkdir -p storage/app/private storage/framework/cache/data storage/framework/
         storage/framework/views storage/logs bootstrap/cache \
     && composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader \
     && chown -R www-data:www-data storage bootstrap/cache
-COPY --from=frontend /build/dist/ ./public/
+COPY --from=frontend /build/frontend/dist/ ./public/
 COPY deploy/apache.conf /etc/apache2/sites-available/000-default.conf
 COPY deploy/spa.htaccess ./public/.htaccess
 COPY deploy/php.ini /usr/local/etc/php/conf.d/petak.ini

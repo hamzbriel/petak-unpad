@@ -52,3 +52,8 @@ Verify no secrets in Docker context; private documents never receive public URLs
 - Independent static review found local SQLite databases could enter Docker context. Fixed exclusions for databases, backups and OpenSSL RNG state. No additional material findings.
 - Docker image build is not locally verified (Docker CLI unavailable). A Windows Apache fixture did not start because Apache rejected its configuration path; no routing-integration pass is claimed. Actual container, PostgreSQL constraints, OAuth and S3 persistence must be checked on Render.
 - User confirmed Render My Workspace and Supabase hamzbriel's Org. Created free Supabase project `petak-unpad`, ref `qxknsdjtvmvjhnybvbat`, Singapore, ACTIVE_HEALTHY; public schema initially empty. Render's existing unrelated application is preserved.
+
+### First remote build
+
+- Source published as `deploy/render-supabase`; Render service `petak-to3n` created on Free in Singapore after the user approved the actual plan. Supabase Data API disabled and private PDF bucket created with 10 MiB limit.
+- First Render build failed at `npm ci` (EUSAGE): `frontend/package-lock.json` lacks current frontend dependencies. Local development uses the root workspace lockfile, which includes them. Docker now installs from the root manifest/lock and builds the frontend workspace, copying its `frontend/dist` output. No dependency versions or application behavior changed.

@@ -42,7 +42,7 @@ Di Render, pilih **New > Web Service**, hubungkan repository PetaK dan branch ya
 
 Alternatif: buat Blueprint menggunakan `render.yaml`. Pilih satu cara, jangan membuat dua layanan untuk aplikasi yang sama.
 
-Docker membangun React dari `frontend/`, memasang dependency PHP, lalu melayani hasil build dan Laravel dengan Apache. Tidak perlu Build Command Vite tambahan atau hosting frontend terpisah. `VITE_*` produksi secara default memakai origin browser, sehingga tidak perlu menyisipkan URL saat build.
+Docker memasang dependency menggunakan `package-lock.json` di root monorepo, membangun workspace React `frontend/`, memasang dependency PHP, lalu melayani hasil build dan Laravel dengan Apache. Lockfile lama di `frontend/` tidak digunakan untuk deployment. Tidak perlu Build Command Vite tambahan atau hosting frontend terpisah. `VITE_*` produksi secara default memakai origin browser, sehingga tidak perlu menyisipkan URL saat build.
 
 ## 4. Isi Environment
 
