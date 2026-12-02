@@ -1,0 +1,19 @@
+Options -MultiViews -Indexes
+RewriteEngine On
+
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteCond %{HTTP:X-XSRF-TOKEN} .
+RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-TOKEN}]
+
+# These namespaces always belong to Laravel, including their 404 responses.
+RewriteRule ^(?:api|sanctum)(?:/|$) index.php [END]
+RewriteRule ^auth/google(?:/|$) index.php [END]
+RewriteRule ^up/?$ index.php [END]
+
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [END]
+
+# React Router handles application deep links and its own unknown routes.
+RewriteRule ^ index.html [END]

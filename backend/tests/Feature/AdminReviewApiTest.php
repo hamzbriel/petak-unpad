@@ -56,6 +56,29 @@ class AdminReviewApiTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_scoped_admin_can_read_and_approve_an_s3_document(): void
+    {
+        Storage::fake('s3');
+        $booking = $this->createPendingBooking();
+        $document = $booking->document;
+        Storage::disk('s3')->put($document->storage_path, "%PDF-1.4\nCloud proposal");
+        Storage::disk('local')->delete($document->storage_path);
+        $document->update(['storage_disk' => 's3']);
+
+        $this->actingAs($this->admin);
+        $this->get("/api/v1/admin/bookings/{$booking->id}/document")
+            ->assertOk()->assertStreamedContent("%PDF-1.4\nCloud proposal");
+        $this->get("/api/v1/admin/bookings/{$booking->id}/document/preview")
+            ->assertOk()->assertHeader('content-disposition', 'inline; filename=proposal.pdf')
+            ->assertStreamedContent("%PDF-1.4\nCloud proposal");
+        $this->postJson("/api/v1/admin/bookings/{$booking->id}/approve")
+            ->assertOk()->assertJsonPath('data.status', Booking::STATUS_APPROVED);
+
+        $this->actingAs($this->otherAdmin);
+        $this->get("/api/v1/admin/bookings/{$booking->id}/document")->assertNotFound();
+        $this->get("/api/v1/admin/bookings/{$booking->id}/document/preview")->assertNotFound();
+    }
+
     public function test_admin_queue_and_detail_are_limited_to_assigned_facilities(): void
     {
         $visible = $this->createPendingBooking();

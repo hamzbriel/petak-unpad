@@ -87,11 +87,11 @@ class AdminController extends Controller
         $bookingModel = $this->scopedBooking($request, $booking)->with('document')->firstOrFail();
         $document = $bookingModel->document;
 
-        if (! $document || $document->storage_disk !== 'local') {
+        if (! $document || ! in_array($document->storage_disk, ['local', 's3'], true)) {
             abort(404);
         }
 
-        $disk = Storage::disk('local');
+        $disk = Storage::disk($document->storage_disk);
         if (! $disk->exists($document->storage_path)) {
             abort(404);
         }
@@ -107,11 +107,11 @@ class AdminController extends Controller
         $bookingModel = $this->scopedBooking($request, $booking)->with('document')->firstOrFail();
         $document = $bookingModel->document;
 
-        if (! $document || $document->storage_disk !== 'local') {
+        if (! $document || ! in_array($document->storage_disk, ['local', 's3'], true)) {
             abort(404);
         }
 
-        $stream = Storage::disk('local')->readStream($document->storage_path);
+        $stream = Storage::disk($document->storage_disk)->readStream($document->storage_path);
         if (! is_resource($stream)) {
             abort(404);
         }

@@ -21,8 +21,9 @@ import type {
   AdminCampusEvent,
 } from '../types/api';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
-const BACKEND_ORIGIN = import.meta.env.VITE_BACKEND_ORIGIN || new URL(API_BASE_URL).origin;
+const DEFAULT_BACKEND_ORIGIN = import.meta.env.DEV ? 'http://localhost:8000' : window.location.origin;
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || `${DEFAULT_BACKEND_ORIGIN}/api/v1`;
+const BACKEND_ORIGIN = import.meta.env.VITE_BACKEND_ORIGIN || new URL(API_BASE_URL, window.location.origin).origin;
 
 export type CurrentUser = {
   id: number;

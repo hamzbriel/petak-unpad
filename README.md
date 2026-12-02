@@ -92,6 +92,13 @@ petak-unpad/
 - `php artisan test` - Run tests
 - `composer lint` - Run PHP linter
 
+## Deployment demo gratis
+
+Panduan langkah demi langkah: [Render + Supabase](petak-docs/docs/delivery/render-supabase.md).
+Deployment menggunakan satu layanan Docker untuk React dan Laravel, PostgreSQL Supabase,
+dan bucket privat Supabase untuk proposal PDF. Template tersedia di
+`deploy/.env.production.example`; semua secret diisi melalui pengaturan hosting.
+
 ## License
 
 Educational project for Universitas Padjadjaran.

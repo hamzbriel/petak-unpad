@@ -8,6 +8,7 @@ use App\Models\OccupancyBlock;
 use App\Models\User;
 use Carbon\Carbon;
 use Database\Seeders\FacilityCatalogSeeder;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -82,6 +83,66 @@ class BookingApiTest extends TestCase
             ])->assertForbidden();
 
         $this->assertDatabaseCount('bookings', 0);
+    }
+
+    public function test_s3_document_upload_retry_and_owner_access_remain_private(): void
+    {
+        config(['petak.booking_document_disk' => 's3']);
+        Storage::fake('s3');
+
+        $created = $this->submitBooking()->assertCreated();
+        $this->submitBooking()->assertOk();
+        $booking = Booking::query()->with('document')->firstOrFail();
+        $this->assertSame('s3', $booking->document->storage_disk);
+        Storage::disk('s3')->assertExists($booking->document->storage_path);
+        $this->assertCount(1, Storage::disk('s3')->files('booking-documents'));
+        $this->assertSame([], Storage::disk('local')->files('booking-documents'));
+        $this->assertStringNotContainsString('storage_path', $created->getContent());
+
+        // A later configuration change must not change where existing files are read.
+        config(['petak.booking_document_disk' => 'local']);
+        $this->get("/api/v1/bookings/{$booking->id}/document")
+            ->assertOk()->assertStreamedContent("%PDF-1.4\nValid test PDF");
+        $this->get("/api/v1/bookings/{$booking->id}/document/preview")
+            ->assertOk()->assertHeader('content-type', 'application/pdf')
+            ->assertStreamedContent("%PDF-1.4\nValid test PDF");
+
+        $this->actingAs(User::factory()->create(['is_active' => true]));
+        $this->get("/api/v1/bookings/{$booking->id}/document")->assertNotFound();
+        $this->get("/api/v1/bookings/{$booking->id}/document/preview")->assertNotFound();
+    }
+
+    public function test_failed_booking_transaction_removes_the_uploaded_s3_document(): void
+    {
+        config(['petak.booking_document_disk' => 's3']);
+        Storage::fake('s3');
+        $uploadedToS3 = false;
+        Booking::creating(static function () use (&$uploadedToS3): void {
+            $uploadedToS3 = count(Storage::disk('s3')->files('booking-documents')) === 1;
+            throw new \RuntimeException('Simulated database failure');
+        });
+
+        try {
+            $this->submitBooking()->assertStatus(500);
+            $this->assertTrue($uploadedToS3);
+            $this->assertSame([], Storage::disk('s3')->files('booking-documents'));
+            $this->assertDatabaseCount('bookings', 0);
+            $this->assertDatabaseCount('booking_documents', 0);
+        } finally {
+            Booking::flushEventListeners();
+        }
+    }
+
+    public function test_failed_s3_upload_does_not_create_a_booking(): void
+    {
+        config(['petak.booking_document_disk' => 's3']);
+        $disk = \Mockery::mock(FilesystemAdapter::class);
+        $disk->shouldReceive('putFileAs')->once()->andReturn(false);
+        Storage::shouldReceive('disk')->with('s3')->once()->andReturn($disk);
+
+        $this->submitBooking()->assertStatus(500);
+        $this->assertDatabaseCount('bookings', 0);
+        $this->assertDatabaseCount('booking_documents', 0);
     }
 
     public function test_booking_rejects_inactive_facility_participant_capacity_and_missing_fields(): void

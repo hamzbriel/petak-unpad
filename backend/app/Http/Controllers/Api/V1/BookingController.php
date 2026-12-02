@@ -136,7 +136,8 @@ class BookingController extends Controller
             ], 409);
         }
 
-        $storedPath = Storage::disk('local')->putFileAs(
+        $storageDisk = config('petak.booking_document_disk', 'local');
+        $storedPath = Storage::disk($storageDisk)->putFileAs(
             'booking-documents',
             $document,
             Str::uuid().'.pdf'
@@ -158,6 +159,7 @@ class BookingController extends Controller
                 $requestFingerprint,
                 $startsAt,
                 $endsAt,
+                $storageDisk,
                 $storedPath,
                 $user,
                 &$replayed
@@ -172,7 +174,7 @@ class BookingController extends Controller
 
                 $bookingDocument = BookingDocument::query()->create([
                     'uploaded_by' => $user->id,
-                    'storage_disk' => 'local',
+                    'storage_disk' => $storageDisk,
                     'storage_path' => $storedPath,
                     'original_filename' => $this->safeOriginalFilename($document->getClientOriginalName()),
                     'mime' => 'application/pdf',
@@ -215,7 +217,7 @@ class BookingController extends Controller
                 return $booking->load(['facility:id,name', 'document:id,original_filename,size_bytes', 'statusEvents']);
             });
         } catch (QueryException $exception) {
-            $this->deleteStoredDocument($storedPath);
+            $this->deleteStoredDocument($storageDisk, $storedPath);
             $existing = $this->existingIdempotentBooking($user, $idempotencyKey);
 
             if ($existing && $this->isIdempotencyViolation($exception)) {
@@ -224,13 +226,13 @@ class BookingController extends Controller
 
             throw $exception;
         } catch (Throwable $exception) {
-            $this->deleteStoredDocument($storedPath);
+            $this->deleteStoredDocument($storageDisk, $storedPath);
 
             throw $exception;
         }
 
         if ($replayed) {
-            $this->deleteStoredDocument($storedPath);
+            $this->deleteStoredDocument($storageDisk, $storedPath);
 
             return $this->idempotentResponse($booking, $requestFingerprint);
         }
@@ -258,11 +260,11 @@ class BookingController extends Controller
             ->firstOrFail();
         $document = $bookingModel->document;
 
-        if (! $document || $document->storage_disk !== 'local') {
+        if (! $document || ! in_array($document->storage_disk, ['local', 's3'], true)) {
             abort(404);
         }
 
-        $disk = Storage::disk('local');
+        $disk = Storage::disk($document->storage_disk);
 
         if (! $disk->exists($document->storage_path)) {
             abort(404);
@@ -279,11 +281,11 @@ class BookingController extends Controller
         $bookingModel = $this->ownedBooking($request, $booking)->with('document')->firstOrFail();
         $document = $bookingModel->document;
 
-        if (! $document || $document->storage_disk !== 'local') {
+        if (! $document || ! in_array($document->storage_disk, ['local', 's3'], true)) {
             abort(404);
         }
 
-        $stream = Storage::disk('local')->readStream($document->storage_path);
+        $stream = Storage::disk($document->storage_disk)->readStream($document->storage_path);
         if (! is_resource($stream)) {
             abort(404);
         }
@@ -349,9 +351,9 @@ class BookingController extends Controller
             && str_contains($exception->getMessage(), 'bookings_user_id_idempotency_key_unique');
     }
 
-    private function deleteStoredDocument(string $path): void
+    private function deleteStoredDocument(string $disk, string $path): void
     {
-        if (! Storage::disk('local')->delete($path)) {
+        if (! Storage::disk($disk)->delete($path)) {
             Log::error('Booking document cleanup failed after an unsuccessful booking submission.', [
                 'path' => $path,
             ]);

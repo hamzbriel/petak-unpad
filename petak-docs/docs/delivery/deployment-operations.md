@@ -1,5 +1,9 @@
 # Deployment, operations and security checklist
 
+For the free demo topology, follow [Render + Supabase](render-supabase.md).
+It serves React and Laravel on one HTTPS origin and stores proposals in a private S3-compatible bucket.
+The Render Free scheduler runs only while the container is awake; this is a demo limitation, not a production uptime guarantee.
+
 ## Environments
 Local / staging / production separate app DB, storage, OAuth client, domain, secrets and logs. Deploy approval by operator; no use of real student data on staging.
 
