@@ -721,7 +721,7 @@
   }
 
   .admin-page__header-action {
-    width: 100%;
+    width: auto;
     padding-top: 0;
   }
 
