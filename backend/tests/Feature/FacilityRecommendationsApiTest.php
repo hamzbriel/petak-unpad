@@ -167,10 +167,27 @@ class FacilityRecommendationsApiTest extends TestCase
 
         $this->actingAs($this->user)
             ->getJson($this->recommendationUrl([
-                'end_at' => '2026-11-11T02:00:00Z',
+                'end_at' => '2026-11-17T02:01:00Z',
             ]))
             ->assertUnprocessable()
             ->assertJsonStructure(['error' => ['details' => ['fields' => ['end_at']]]]);
+    }
+
+    public function test_recommendations_accept_multiday_schedules(): void
+    {
+        $response = $this->actingAs($this->user)
+            ->getJson($this->recommendationUrl([
+                'end_at' => '2026-11-11T04:00:00Z',
+            ]))
+            ->assertOk();
+
+        $this->assertContains($this->baseFacility->id, collect($response->json('data'))->pluck('id')->all());
+
+        $sevenDayResponse = $this->getJson($this->recommendationUrl([
+            'end_at' => '2026-11-17T02:00:00Z',
+        ]))->assertOk();
+
+        $this->assertContains($this->baseFacility->id, collect($sevenDayResponse->json('data'))->pluck('id')->all());
     }
 
     /**

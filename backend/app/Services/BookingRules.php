@@ -8,6 +8,8 @@ use Illuminate\Validation\ValidationException;
 
 class BookingRules
 {
+    public const MAX_DURATION_MINUTES = 7 * 24 * 60;
+
     public function validate(
         Facility $facility,
         int $participants,
@@ -41,8 +43,10 @@ class BookingRules
         $horizonDays = $facility->horizon_days ?? 90;
         $durationSeconds = $endsAt->getTimestamp() - $startsAt->getTimestamp();
         $durationMinutes = $durationSeconds / 60;
-        $minimumDuration = $facility->min_duration_minutes ?? 30;
-        $maximumDuration = $facility->max_duration_minutes ?? 720;
+        $maximumDuration = min(
+            $facility->max_duration_minutes ?? self::MAX_DURATION_MINUTES,
+            self::MAX_DURATION_MINUTES,
+        );
         $opensAt = $facility->opens_at ? substr((string) $facility->opens_at, 0, 8) : '07:00:00';
         $closesAt = $facility->closes_at ? substr((string) $facility->closes_at, 0, 8) : '22:00:00';
 
@@ -54,14 +58,12 @@ class BookingRules
             $errors['starts_at'][] = 'Tanggal peminjaman melewati jangka waktu pemesanan fasilitas.';
         }
 
-        if ($jakartaStart->toDateString() !== $jakartaEnd->toDateString()) {
-            $errors['ends_at'][] = 'Waktu mulai dan selesai harus berada pada tanggal yang sama.';
-        }
-
         if ($durationSeconds <= 0) {
             $errors['ends_at'][] = 'Waktu selesai harus setelah waktu mulai.';
-        } elseif ($durationMinutes < $minimumDuration || $durationMinutes > $maximumDuration) {
-            $errors['ends_at'][] = 'Durasi peminjaman tidak sesuai ketentuan fasilitas.';
+        } elseif ($durationMinutes > $maximumDuration) {
+            $errors['ends_at'][] = $maximumDuration === self::MAX_DURATION_MINUTES
+                ? 'Durasi peminjaman maksimal 7 hari.'
+                : 'Durasi peminjaman melebihi batas durasi fasilitas.';
         }
 
         if ($jakartaStart->minute % 15 !== 0 || $jakartaStart->second !== 0) {

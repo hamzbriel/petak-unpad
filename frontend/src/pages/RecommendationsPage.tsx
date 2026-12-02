@@ -10,8 +10,7 @@ import {
 } from '../lib/api';
 import {
   addCalendarDays,
-  formatJakartaDate,
-  formatJakartaTime,
+  formatJakartaDateTimeRange,
   jakartaDateTimeToUtc,
   jakartaTodayKey,
 } from '../lib/jakartaTime';
@@ -20,7 +19,8 @@ import '../features/recommendations/recommendations.css';
 
 type RecommendationCriteria = {
   participants: string;
-  date: string;
+  start_date: string;
+  end_date: string;
   starts_at: string;
   ends_at: string;
   location_id: string;
@@ -28,9 +28,11 @@ type RecommendationCriteria = {
 };
 
 const initialDate = jakartaTodayKey();
+const maxDurationMilliseconds = 7 * 24 * 60 * 60 * 1000;
 const defaultCriteria: RecommendationCriteria = {
   participants: '100',
-  date: addCalendarDays(initialDate, 2),
+  start_date: addCalendarDays(initialDate, 2),
+  end_date: addCalendarDays(initialDate, 2),
   starts_at: '09:00',
   ends_at: '10:00',
   location_id: '',
@@ -52,11 +54,10 @@ function getErrorMessage(error: unknown): string {
 }
 
 function formatRequestedRange(criteria: RecommendationCriteria): string {
-  const startsAt = jakartaDateTimeToUtc(criteria.date, criteria.starts_at);
-  const endsAt = jakartaDateTimeToUtc(criteria.date, criteria.ends_at);
-  const startTime = formatJakartaTime(startsAt).replace(' WIB', '');
+  const startsAt = jakartaDateTimeToUtc(criteria.start_date, criteria.starts_at);
+  const endsAt = jakartaDateTimeToUtc(criteria.end_date, criteria.ends_at);
 
-  return `${startTime}–${formatJakartaTime(endsAt)} WIB`;
+  return formatJakartaDateTimeRange(startsAt, endsAt);
 }
 
 function FacilityPhoto({ facility }: { facility: RecommendedFacility }) {
@@ -92,7 +93,8 @@ function RecommendationCard({
 }) {
   const query = new URLSearchParams({
     facility_id: facility.id,
-    date: criteria.date,
+    start_date: criteria.start_date,
+    end_date: criteria.end_date,
     starts_at: criteria.starts_at,
     ends_at: criteria.ends_at,
     participants: criteria.participants,
@@ -173,8 +175,8 @@ export function RecommendationsPage() {
 
   useEffect(() => {
     let active = true;
-    const startsAt = jakartaDateTimeToUtc(appliedCriteria.date, appliedCriteria.starts_at);
-    const endsAt = jakartaDateTimeToUtc(appliedCriteria.date, appliedCriteria.ends_at);
+    const startsAt = jakartaDateTimeToUtc(appliedCriteria.start_date, appliedCriteria.starts_at);
+    const endsAt = jakartaDateTimeToUtc(appliedCriteria.end_date, appliedCriteria.ends_at);
 
     void fetchRecommendations({
       participants: Number(appliedCriteria.participants),
@@ -213,16 +215,20 @@ export function RecommendationsPage() {
       return;
     }
 
-    if (!criteria.date || !criteria.starts_at || !criteria.ends_at) {
-      setCriteriaError('Tanggal, jam mulai, dan jam selesai wajib diisi.');
+    if (!criteria.start_date || !criteria.end_date || !criteria.starts_at || !criteria.ends_at) {
+      setCriteriaError('Tanggal mulai, tanggal selesai, dan waktu wajib diisi.');
       return;
     }
 
-    const startTimestamp = Date.parse(jakartaDateTimeToUtc(criteria.date, criteria.starts_at));
-    const endTimestamp = Date.parse(jakartaDateTimeToUtc(criteria.date, criteria.ends_at));
+    const startTimestamp = Date.parse(jakartaDateTimeToUtc(criteria.start_date, criteria.starts_at));
+    const endTimestamp = Date.parse(jakartaDateTimeToUtc(criteria.end_date, criteria.ends_at));
 
     if (startTimestamp >= endTimestamp) {
       setCriteriaError('Waktu selesai harus setelah waktu mulai.');
+      return;
+    }
+    if (endTimestamp - startTimestamp > maxDurationMilliseconds) {
+      setCriteriaError('Rentang rekomendasi maksimal 7 hari berturut-turut.');
       return;
     }
 
@@ -248,8 +254,6 @@ export function RecommendationsPage() {
     setAppliedCriteria((current) => ({ ...current, amenity_ids: [...current.amenity_ids] }));
   }
 
-  const appliedStartAt = jakartaDateTimeToUtc(appliedCriteria.date, appliedCriteria.starts_at);
-
   return (
     <div className="recommendations-page">
       <p className="recommendations-page__breadcrumb">Pencarian / Rekomendasi Pintar</p>
@@ -263,8 +267,6 @@ export function RecommendationsPage() {
           <div className="recommendation-criteria__item recommendation-criteria__item--schedule">
             <span>Tanggal &amp; Waktu</span>
             <strong>
-              {formatJakartaDate(appliedStartAt, { day: 'numeric', month: 'short', year: 'numeric' })}
-              {' · '}
               {formatRequestedRange(appliedCriteria)}
             </strong>
           </div>
@@ -333,13 +335,25 @@ export function RecommendationsPage() {
             value={criteria.participants}
             onChange={(event) => setCriteria((current) => ({ ...current, participants: event.target.value }))}
           />
-          <Input
-            label="Tanggal"
-            type="date"
-            required
-            value={criteria.date}
-            onChange={(event) => setCriteria((current) => ({ ...current, date: event.target.value }))}
-          />
+          <div className="recommendation-form__dates">
+            <Input
+              label="Tanggal mulai"
+              type="date"
+              required
+              value={criteria.start_date}
+              onChange={(event) => setCriteria((current) => ({ ...current, start_date: event.target.value }))}
+            />
+            <Input
+              label="Tanggal selesai"
+              type="date"
+              min={criteria.start_date}
+              max={criteria.start_date ? addCalendarDays(criteria.start_date, 7) : undefined}
+              required
+              value={criteria.end_date}
+              onChange={(event) => setCriteria((current) => ({ ...current, end_date: event.target.value }))}
+              helperText="Maksimal peminjaman 7 hari"
+            />
+          </div>
           <div className="recommendation-form__time">
             <Input
               label="Jam mulai"
@@ -352,7 +366,6 @@ export function RecommendationsPage() {
             <Input
               label="Jam selesai"
               type="time"
-              step="900"
               required
               value={criteria.ends_at}
               onChange={(event) => setCriteria((current) => ({ ...current, ends_at: event.target.value }))}

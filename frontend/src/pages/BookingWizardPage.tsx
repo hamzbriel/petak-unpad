@@ -4,10 +4,8 @@ import { Button, Card, ErrorState, Input, LoadingState, Select, Textarea } from 
 import { createBooking, fetchAvailability, fetchFacilities, ApiError } from '../lib/api';
 import {
   addCalendarDays,
-  formatDateKey,
-  formatJakartaDate,
-  formatJakartaTime,
-  jakartaDayRange,
+  formatDateKeyRange,
+  formatJakartaDateTimeRange,
   jakartaDateTimeToUtc,
   jakartaTodayKey,
 } from '../lib/jakartaTime';
@@ -22,7 +20,8 @@ type BookingForm = {
   pic_campus_id: string;
   participants: string;
   description: string;
-  date: string;
+  start_date: string;
+  end_date: string;
   starts_at: string;
   ends_at: string;
 };
@@ -32,14 +31,35 @@ type FieldErrors = Partial<Record<BookingField, string>>;
 
 const initialDate = jakartaTodayKey();
 
+function isDateKey(value: string | null): value is string {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+
+  return date.toISOString().slice(0, 10) === value;
+}
+
 function initialForm(
   facilityId: string | null,
+  startDate: string | null,
+  endDate: string | null,
   date: string | null,
   startsAt: string | null,
   endsAt: string | null,
   participants: string | null,
 ): BookingForm {
-  const requestedDate = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : addCalendarDays(initialDate, 2);
+  const defaultDate = isDateKey(date)
+    ? date
+    : addCalendarDays(initialDate, 2);
+  const requestedStartDate = isDateKey(startDate)
+    ? startDate
+    : defaultDate;
+  const requestedEndDate = isDateKey(endDate)
+    ? endDate
+    : requestedStartDate;
   const requestedStartsAt = startsAt && /^\d{2}:\d{2}$/.test(startsAt) ? startsAt : '09:00';
   const requestedEndsAt = endsAt && /^\d{2}:\d{2}$/.test(endsAt) ? endsAt : '10:00';
   const requestedParticipants = participants && /^\d+$/.test(participants) && Number(participants) > 0
@@ -54,7 +74,8 @@ function initialForm(
     pic_campus_id: '',
     participants: requestedParticipants,
     description: '',
-    date: requestedDate,
+    start_date: requestedStartDate,
+    end_date: requestedEndDate,
     starts_at: requestedStartsAt,
     ends_at: requestedEndsAt,
   };
@@ -64,6 +85,17 @@ function prettySize(size: number): string {
   return size < 1024 * 1024
     ? `${Math.max(1, Math.round(size / 1024))} KB`
     : `${(size / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function formatDurationLimit(minutes: number): string {
+  if (minutes % (24 * 60) === 0) {
+    return `${minutes / (24 * 60)} hari`;
+  }
+  if (minutes % 60 === 0) {
+    return `${minutes / 60} jam`;
+  }
+
+  return `${minutes} menit`;
 }
 
 function timeOverlaps(
@@ -84,6 +116,8 @@ export function BookingWizardPage() {
   const navigate = useNavigate();
   const [form, setForm] = useState(() => initialForm(
     searchParams.get('facility_id'),
+    searchParams.get('start_date'),
+    searchParams.get('end_date'),
     searchParams.get('date'),
     searchParams.get('starts_at'),
     searchParams.get('ends_at'),
@@ -143,23 +177,39 @@ export function BookingWizardPage() {
     };
   }, []);
 
-  const dayRange = useMemo(() => jakartaDayRange(form.date), [form.date]);
-  const availabilityKey = `${form.facility_id}|${dayRange.startAt}|${dayRange.endAt}|${availabilityRevision}`;
+  const selectedStartUtc = form.start_date && form.starts_at
+    ? jakartaDateTimeToUtc(form.start_date, form.starts_at)
+    : '';
+  const selectedEndUtc = form.end_date && form.ends_at
+    ? jakartaDateTimeToUtc(form.end_date, form.ends_at)
+    : '';
+  const hasValidScheduleRange = Boolean(
+    selectedStartUtc
+    && selectedEndUtc
+    && Date.parse(selectedStartUtc) < Date.parse(selectedEndUtc),
+  );
+  const availabilityRange = useMemo(
+    () => hasValidScheduleRange
+      ? { startAt: selectedStartUtc, endAt: selectedEndUtc }
+      : null,
+    [hasValidScheduleRange, selectedEndUtc, selectedStartUtc],
+  );
+  const availabilityKey = `${form.facility_id}|${availabilityRange?.startAt ?? ''}|${availabilityRange?.endAt ?? ''}|${availabilityRevision}`;
   const currentAvailabilityResult = availabilityResult?.key === availabilityKey
     ? availabilityResult
     : null;
   const availability = currentAvailabilityResult?.data ?? null;
   const availabilityError = currentAvailabilityResult?.error ?? null;
-  const loadingAvailability = Boolean(form.facility_id && form.date) && currentAvailabilityResult === null;
+  const loadingAvailability = Boolean(form.facility_id && availabilityRange) && currentAvailabilityResult === null;
 
   useEffect(() => {
-    if (!form.facility_id || !form.date) {
+    if (!form.facility_id || !availabilityRange) {
       return;
     }
 
     let active = true;
 
-    void fetchAvailability(form.facility_id, dayRange.startAt, dayRange.endAt)
+    void fetchAvailability(form.facility_id, availabilityRange.startAt, availabilityRange.endAt)
       .then((response) => {
         if (active) {
           setAvailabilityResult({ key: availabilityKey, data: response.data, error: null });
@@ -178,7 +228,7 @@ export function BookingWizardPage() {
     return () => {
       active = false;
     };
-  }, [form.facility_id, form.date, dayRange, availabilityKey]);
+  }, [form.facility_id, availabilityRange, availabilityKey]);
 
   useEffect(() => {
     const refresh = () => {
@@ -200,27 +250,23 @@ export function BookingWizardPage() {
 
   const facility = facilities.find((item) => item.id === form.facility_id);
   const intervals = availability?.blocked_intervals ?? [];
-  const selectedStartUtc = form.date && form.starts_at
-    ? jakartaDateTimeToUtc(form.date, form.starts_at)
-    : '';
-  const selectedEndUtc = form.date && form.ends_at
-    ? jakartaDateTimeToUtc(form.date, form.ends_at)
-    : '';
   const conflictsWithOccupancy = Boolean(
-    selectedStartUtc && selectedEndUtc && timeOverlaps(selectedStartUtc, selectedEndUtc, intervals),
+    availabilityRange && timeOverlaps(selectedStartUtc, selectedEndUtc, intervals),
   );
   const openingTime = facility?.opens_at?.slice(0, 5) ?? '07:00';
   const closingTime = facility?.closes_at?.slice(0, 5) ?? '22:00';
-  const bookingDate = formatDateKey(form.date);
+  const maxDurationMinutes = Math.min(facility?.max_duration_minutes ?? 10080, 10080);
+  const bookingDate = formatDateKeyRange(form.start_date, form.end_date);
 
   function updateForm<K extends keyof BookingForm>(key: K, value: BookingForm[K]) {
     setForm((current) => ({ ...current, [key]: value }));
     setServerErrors((current) => {
       const next = { ...current, [key]: [] };
 
-      if (key === 'facility_id' || key === 'date' || key === 'starts_at' || key === 'ends_at') {
+      if (key === 'facility_id' || key === 'start_date' || key === 'end_date' || key === 'starts_at' || key === 'ends_at') {
         next.facility_id = [];
-        next.date = [];
+        next.start_date = [];
+        next.end_date = [];
         next.starts_at = [];
         next.ends_at = [];
       }
@@ -264,8 +310,13 @@ export function BookingWizardPage() {
     const end = Date.parse(selectedEndUtc);
     const duration = (end - start) / 60_000;
 
-    if (!form.date) {
-      errors.date = 'Pilih tanggal peminjaman.';
+    if (!form.start_date) {
+      errors.start_date = 'Pilih tanggal mulai peminjaman.';
+    }
+    if (!form.end_date) {
+      errors.end_date = 'Pilih tanggal selesai peminjaman.';
+    } else if (form.start_date && form.end_date < form.start_date) {
+      errors.end_date = 'Tanggal selesai tidak boleh sebelum tanggal mulai.';
     }
     if (!form.starts_at) {
       errors.starts_at = 'Pilih waktu mulai.';
@@ -276,16 +327,15 @@ export function BookingWizardPage() {
     }
     if (!form.ends_at) {
       errors.ends_at = 'Pilih waktu selesai.';
-    } else if (form.ends_at <= form.starts_at) {
-      errors.ends_at = 'Waktu selesai harus setelah waktu mulai.';
     } else if (form.ends_at > closingTime) {
       errors.ends_at = `Fasilitas beroperasi sampai pukul ${closingTime} WIB.`;
     }
 
-    const minDuration = facility?.min_duration_minutes ?? 30;
-    const maxDuration = facility?.max_duration_minutes ?? 720;
-    if (Number.isFinite(duration) && (duration < minDuration || duration > maxDuration)) {
-      errors.ends_at = `Durasi harus antara ${minDuration}–${maxDuration} menit.`;
+    if (Number.isFinite(start) && Number.isFinite(end) && end <= start) {
+      errors.ends_at = 'Waktu selesai harus setelah waktu mulai.';
+    }
+    if (Number.isFinite(duration) && duration > maxDurationMinutes) {
+      errors.ends_at = `Durasi peminjaman maksimal ${formatDurationLimit(maxDurationMinutes)} sesuai ketentuan fasilitas.`;
     }
     if (conflictsWithOccupancy) {
       errors.starts_at = 'Jadwal ini bertabrakan dengan jadwal yang sudah terpakai.';
@@ -298,6 +348,12 @@ export function BookingWizardPage() {
 
     return errors;
   }
+
+  const scheduleErrors = validateSchedule();
+  const scheduleWithinRules = !scheduleErrors.start_date
+    && !scheduleErrors.end_date
+    && !scheduleErrors.starts_at
+    && !scheduleErrors.ends_at;
 
   function moveToStep(nextStep: number) {
     setValidationMessage(null);
@@ -386,7 +442,8 @@ export function BookingWizardPage() {
       campusId: form.pic_campus_id,
       participants: form.participants,
       description: form.description,
-      date: form.date,
+      start_date: form.start_date,
+      end_date: form.end_date,
       startsAt: form.starts_at,
       endsAt: form.ends_at,
       filename: document.name,
@@ -562,27 +619,39 @@ export function BookingWizardPage() {
               <h2 id="booking-step-schedule">Jadwal dan dokumen</h2>
               <div className="booking-form__two-columns">
                 <Input
-                  label="Tanggal"
+                  label="Tanggal mulai"
                   type="date"
-                  value={form.date}
-                  onChange={(event) => updateForm('date', event.target.value)}
-                  error={fieldError('date')}
+                  value={form.start_date}
+                  onChange={(event) => updateForm('start_date', event.target.value)}
+                  error={fieldError('start_date')}
                   required
                 />
-                <Select
-                  label="Fasilitas"
-                  value={form.facility_id}
-                  onChange={(event) => updateForm('facility_id', event.target.value)}
-                >
-                  {facilities.map((item) => (
-                    <option key={item.id} value={item.id}>{item.name}</option>
-                  ))}
-                </Select>
+                <Input
+                  label="Tanggal selesai"
+                  type="date"
+                  min={form.start_date}
+                  max={form.start_date ? addCalendarDays(form.start_date, 7) : undefined}
+                  value={form.end_date}
+                  onChange={(event) => updateForm('end_date', event.target.value)}
+                  error={fieldError('end_date')}
+                  helperText={`Maksimal peminjaman ${formatDurationLimit(maxDurationMinutes)}`}
+                  required
+                />
               </div>
+              <Select
+                label="Fasilitas"
+                value={form.facility_id}
+                onChange={(event) => updateForm('facility_id', event.target.value)}
+              >
+                {facilities.map((item) => (
+                  <option key={item.id} value={item.id}>{item.name}</option>
+                ))}
+              </Select>
               <div className="booking-form__two-columns">
                 <Input
                   label="Waktu mulai"
                   type="time"
+                  step="900"
                   value={form.starts_at}
                   onChange={(event) => updateForm('starts_at', event.target.value)}
                   error={fieldError('starts_at')}
@@ -615,22 +684,32 @@ export function BookingWizardPage() {
                 </div>
 
                 {loadingAvailability && <LoadingState label="Memeriksa jadwal..." />}
+                {!availabilityRange && (
+                  <p className="booking-availability__hint" role="status">
+                    Pilih tanggal dan waktu selesai setelah waktu mulai untuk memeriksa ketersediaan.
+                  </p>
+                )}
                 {availabilityError && (
                   <ErrorState
                     message={availabilityError}
                     onRetry={() => setAvailabilityRevision((value) => value + 1)}
                   />
                 )}
-                {!loadingAvailability && !availabilityError && (
+                {!loadingAvailability && !availabilityError && availabilityRange && (
                   <>
                     {conflictsWithOccupancy ? (
                       <div className="booking-alert booking-alert--danger" role="alert">
                         <strong>Jadwal bentrok.</strong>
                         <span>Fasilitas sudah memiliki jadwal yang disetujui atau penutupan pada waktu ini.</span>
                       </div>
-                    ) : (
+                    ) : scheduleWithinRules ? (
                       <div className="booking-alert booking-alert--success" role="status">
                         Jadwal yang dipilih tidak bertabrakan dengan jadwal terkonfirmasi.
+                      </div>
+                    ) : (
+                      <div className="booking-alert booking-alert--warning" role="status">
+                        <strong>Jadwal belum sesuai ketentuan.</strong>
+                        <span>Periksa rentang tanggal, jam operasional, dan batas durasi sebelum melanjutkan.</span>
                       </div>
                     )}
                     {availability?.pending_count ? (
@@ -643,7 +722,7 @@ export function BookingWizardPage() {
                         {intervals.map((interval) => (
                           <li key={`${interval.starts_at}-${interval.ends_at}`}>
                             <span>{interval.label}</span>
-                            <strong>{formatJakartaTime(interval.starts_at)}–{formatJakartaTime(interval.ends_at)} WIB</strong>
+                            <strong>{formatJakartaDateTimeRange(interval.starts_at, interval.ends_at)}</strong>
                           </li>
                         ))}
                       </ul>
@@ -709,7 +788,7 @@ export function BookingWizardPage() {
               <dl className="booking-review__details">
                 <div><dt>Nama kegiatan</dt><dd>{form.title}</dd></div>
                 <div><dt>Penyelenggara</dt><dd>{form.organizer}</dd></div>
-                <div><dt>Tanggal</dt><dd>{formatDateKey(form.date, { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })}</dd></div>
+                <div><dt>Tanggal</dt><dd>{formatDateKeyRange(form.start_date, form.end_date, { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })}</dd></div>
                 <div><dt>Waktu</dt><dd>{form.starts_at}–{form.ends_at} WIB</dd></div>
                 <div><dt>Penanggung jawab</dt><dd>{form.pic_name}<small>{form.pic_campus_id}</small></dd></div>
                 <div><dt>Jumlah peserta</dt><dd>{form.participants} orang</dd></div>
@@ -739,7 +818,7 @@ export function BookingWizardPage() {
               <dl>
                 <div><dt>Fasilitas</dt><dd>{facility.name}</dd></div>
                 <div><dt>Kapasitas</dt><dd>{facility.capacity} orang</dd></div>
-                {form.date && <div><dt>Tanggal</dt><dd>{formatJakartaDate(jakartaDateTimeToUtc(form.date, '12:00'))}</dd></div>}
+                {form.start_date && form.end_date && <div><dt>Tanggal</dt><dd>{formatDateKeyRange(form.start_date, form.end_date)}</dd></div>}
               </dl>
               <p>Waktu ditampilkan dalam WIB. Pengajuan belum menjamin jadwal sampai statusnya disetujui.</p>
             </Card>

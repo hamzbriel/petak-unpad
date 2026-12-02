@@ -3,7 +3,11 @@ import { Link, useParams } from 'react-router-dom';
 import backIcon from '../assets/icons/sprint-6-back.svg';
 import downloadIcon from '../assets/icons/sprint-6-download.svg';
 import { Card, EmptyState, ErrorState, LoadingState, StatusIndicator } from '../components/ui';
-import { formatJakartaDate, formatJakartaTime } from '../lib/jakartaTime';
+import {
+  formatJakartaDateRange,
+  formatJakartaDateTimeRange,
+  formatJakartaTime,
+} from '../lib/jakartaTime';
 import { ApiError, downloadBookingTicketPdf, fetchBooking, verifyPublicTicket } from '../lib/api';
 import type { Booking, PublicTicketVerification } from '../types/api';
 import '../features/bookings/bookings.css';
@@ -126,7 +130,7 @@ export function ETicketPage() {
             <dl className="booking-ticket-card__details">
               <div>
                 <dt>Tanggal</dt>
-                <dd>{formatJakartaDate(booking.starts_at, {
+                <dd>{formatJakartaDateRange(booking.starts_at, booking.ends_at, {
                   weekday: 'short',
                   day: 'numeric',
                   month: 'short',
@@ -231,11 +235,7 @@ export function TicketVerificationPage() {
     PENDING: 'Menunggu verifikasi',
   } as const;
   const timeRange = ticket.starts_at && ticket.ends_at
-    ? `${formatJakartaDate(ticket.starts_at, {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    })} ${formatJakartaTime(ticket.starts_at)}–${formatJakartaTime(ticket.ends_at)} WIB`
+    ? formatJakartaDateTimeRange(ticket.starts_at, ticket.ends_at)
     : null;
 
   return (

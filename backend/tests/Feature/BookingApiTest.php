@@ -99,10 +99,6 @@ class BookingApiTest extends TestCase
     {
         $this->assertFieldError($this->submitBooking(['ends_at' => '2026-11-02T01:00:00Z']), 'ends_at');
         $this->assertFieldError($this->submitBooking([
-            'starts_at' => '2026-11-02T02:00:00Z',
-            'ends_at' => '2026-11-02T02:15:00Z',
-        ]), 'ends_at');
-        $this->assertFieldError($this->submitBooking([
             'starts_at' => '2026-11-02T02:10:00Z',
             'ends_at' => '2026-11-02T04:00:00Z',
         ]), 'starts_at');
@@ -118,6 +114,65 @@ class BookingApiTest extends TestCase
             'starts_at' => '2026-11-02T23:00:00Z',
             'ends_at' => '2026-11-03T01:00:00Z',
         ]), 'starts_at');
+    }
+
+    public function test_booking_accepts_positive_short_and_multiday_durations_up_to_seven_days(): void
+    {
+        $this->facility->update(['min_duration_minutes' => 60]);
+        $this->submitBooking([
+            'starts_at' => '2026-11-02T02:00:00Z',
+            'ends_at' => '2026-11-02T02:01:00Z',
+        ], 'short-duration-key')->assertCreated();
+
+        $this->submitBooking([
+            'starts_at' => '2026-11-02T02:00:00Z',
+            'ends_at' => '2026-11-03T02:00:00Z',
+        ], 'multiday-duration-key')->assertCreated();
+
+        $this->submitBooking([
+            'starts_at' => '2026-11-02T02:00:00Z',
+            'ends_at' => '2026-11-09T02:00:00Z',
+        ], 'seven-days-duration-key')->assertCreated();
+    }
+
+    public function test_booking_rejects_durations_longer_than_seven_days(): void
+    {
+        $this->assertFieldError($this->submitBooking([
+            'starts_at' => '2026-11-02T02:00:00Z',
+            'ends_at' => '2026-11-09T02:01:00Z',
+        ]), 'ends_at');
+    }
+
+    public function test_booking_still_obeys_a_lower_facility_specific_maximum(): void
+    {
+        $this->facility->update(['max_duration_minutes' => 30]);
+
+        $this->assertFieldError($this->submitBooking([
+            'ends_at' => '2026-11-02T02:31:00Z',
+        ]), 'ends_at');
+    }
+
+    public function test_multiday_booking_conflicts_with_occupancy_anywhere_in_the_continuous_range(): void
+    {
+        $closure = $this->facility->closures()->create([
+            'created_by' => $this->user->id,
+            'starts_at' => '2026-11-04T02:00:00Z',
+            'ends_at' => '2026-11-04T04:00:00Z',
+            'reason' => 'Pemeliharaan terjadwal.',
+        ]);
+        OccupancyBlock::query()->create([
+            'facility_id' => $this->facility->id,
+            'source_type' => OccupancyBlock::SOURCE_CLOSURE,
+            'closure_id' => $closure->id,
+            'starts_at' => $closure->starts_at,
+            'ends_at' => $closure->ends_at,
+            'active' => true,
+        ]);
+
+        $this->submitBooking([
+            'starts_at' => '2026-11-02T02:00:00Z',
+            'ends_at' => '2026-11-05T02:00:00Z',
+        ])->assertConflict()->assertJsonPath('error.code', 'BOOKING_CONFLICT');
     }
 
     public function test_pdf_is_required_and_invalid_file_signature_is_rejected_without_orphaned_data(): void

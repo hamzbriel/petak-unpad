@@ -3,7 +3,12 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Button, Card, Dialog, EmptyState, ErrorState, LoadingState, StatusIndicator, Textarea } from '../components/ui';
 import { PdfDocumentPreview } from '../components/PdfDocumentPreview';
 import { ApiError, cancelBooking, downloadBookingDocument, fetchBooking, fetchBookings, previewBookingDocument } from '../lib/api';
-import { formatJakartaDate, formatJakartaTime } from '../lib/jakartaTime';
+import {
+  formatJakartaDate,
+  formatJakartaDateRange,
+  formatJakartaDateTimeRange,
+  formatJakartaTime,
+} from '../lib/jakartaTime';
 import type { Booking, BookingStatus, BookingSummary } from '../types/api';
 import '../features/bookings/bookings.css';
 
@@ -40,8 +45,7 @@ function BookingCard({ booking }: { booking: BookingSummary }) {
         <StatusIndicator tone={statusTone(booking.status)} label={STATUS_LABELS[booking.status]} />
       </div>
       <div className="booking-history-card__meta">
-        <span>{formatJakartaDate(booking.starts_at, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-        <span>{formatJakartaTime(booking.starts_at)}–{formatJakartaTime(booking.ends_at)} WIB</span>
+        <span>{formatJakartaDateTimeRange(booking.starts_at, booking.ends_at)}</span>
         <span>{booking.ticket_number}</span>
       </div>
     </Link>
@@ -199,12 +203,7 @@ export function BookingSubmittedPage() {
         <StatusIndicator tone={statusTone(booking.status)} label={STATUS_LABELS[booking.status]} />
         <div>
           <strong>{booking.title}</strong>
-          <p>{booking.facility_name} · {formatJakartaDate(booking.starts_at, {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'short',
-            year: 'numeric',
-          })} · {formatJakartaTime(booking.starts_at)}–{formatJakartaTime(booking.ends_at)} WIB</p>
+          <p>{booking.facility_name} · {formatJakartaDateTimeRange(booking.starts_at, booking.ends_at)}</p>
         </div>
         <nav className="booking-submitted__actions" aria-label="Tindakan pengajuan">
           <Link className="button button--primary" to={`/app/bookings/${encodeURIComponent(booking.id)}`}>
@@ -342,7 +341,7 @@ export function BookingDetailPage() {
           <div><dt>Penyelenggara</dt><dd>{booking.organizer}</dd></div>
           <div><dt>Penanggung jawab</dt><dd>{booking.pic_name}<small>{booking.pic_campus_id}</small></dd></div>
           <div><dt>Jumlah peserta</dt><dd>{booking.participants} orang</dd></div>
-          <div><dt>Tanggal</dt><dd>{formatJakartaDate(booking.starts_at, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</dd></div>
+          <div><dt>Tanggal</dt><dd>{formatJakartaDateRange(booking.starts_at, booking.ends_at, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</dd></div>
           <div><dt>Waktu</dt><dd>{formatJakartaTime(booking.starts_at)}–{formatJakartaTime(booking.ends_at)} WIB</dd></div>
           {booking.description && <div><dt>Deskripsi</dt><dd>{booking.description}</dd></div>}
           {booking.rejection_reason && <div><dt>Alasan penolakan</dt><dd>{booking.rejection_reason}</dd></div>}

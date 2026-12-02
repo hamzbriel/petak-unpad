@@ -19,7 +19,7 @@ import {
   previewAdminBookingDocument,
   rejectAdminBooking,
 } from '../lib/api';
-import { formatJakartaDate, formatJakartaTime } from '../lib/jakartaTime';
+import { formatJakartaDate, formatJakartaDateRange, formatJakartaTime } from '../lib/jakartaTime';
 import type {
   AdminBookingDetail,
   AdminBookingSummary,
@@ -253,7 +253,7 @@ export function AdminBookingsPage() {
                 <p>{booking.facility_name} <span aria-hidden="true">·</span> {booking.organizer}</p>
               </div>
               <div className="admin-booking-card__meta">
-                <span><small>Tanggal</small>{formatJakartaDate(booking.starts_at, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                <span><small>Tanggal</small>{formatJakartaDateRange(booking.starts_at, booking.ends_at)}</span>
                 <span><small>Waktu</small>{formatJakartaTime(booking.starts_at)}–{formatJakartaTime(booking.ends_at)} WIB</span>
               </div>
               <span className="admin-booking-card__action">Lihat detail <span aria-hidden="true">→</span></span>
@@ -385,7 +385,7 @@ export function AdminBookingDetailPage() {
               <div><dt>Penanggung jawab</dt><dd>{booking.pic_name}<small>{booking.pic_campus_id}</small></dd></div>
               <div><dt>Pemohon</dt><dd>{booking.submitter?.name ?? 'Tidak tersedia'}</dd></div>
               <div><dt>Peserta</dt><dd>{booking.participants} orang</dd></div>
-              <div><dt>Jadwal</dt><dd>{formatJakartaDate(booking.starts_at, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}<small>{formatJakartaTime(booking.starts_at)}–{formatJakartaTime(booking.ends_at)} WIB</small></dd></div>
+              <div><dt>Jadwal</dt><dd>{formatJakartaDateRange(booking.starts_at, booking.ends_at, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}<small>{formatJakartaTime(booking.starts_at)}–{formatJakartaTime(booking.ends_at)} WIB</small></dd></div>
             </dl>
           </section>
           {booking.description && (

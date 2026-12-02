@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Rules\Iso8601Timestamp;
+use App\Services\BookingRules;
 use App\Services\FacilityRecommendationService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -32,9 +33,9 @@ class RecommendationController extends Controller
             ]);
         }
 
-        if ($startAt->setTimezone('Asia/Jakarta')->toDateString() !== $endAt->setTimezone('Asia/Jakarta')->toDateString()) {
+        if ($endAt->getTimestamp() - $startAt->getTimestamp() > BookingRules::MAX_DURATION_MINUTES * 60) {
             throw ValidationException::withMessages([
-                'end_at' => 'Waktu mulai dan selesai harus berada pada tanggal yang sama.',
+                'end_at' => 'Rentang rekomendasi maksimal 7 hari.',
             ]);
         }
 

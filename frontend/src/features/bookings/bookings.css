@@ -115,6 +115,13 @@
   gap: var(--space-4);
 }
 
+.booking-availability__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .booking-step__actions {
   display: flex;
   justify-content: space-between;
@@ -215,6 +222,12 @@
   border: 1px solid #b8d7c3;
   background: #edf8f0;
   color: #185b37;
+}
+
+.booking-alert--warning {
+  border: 1px solid #e8c987;
+  background: #fff8e9;
+  color: #704700;
 }
 
 .booking-availability__pending {

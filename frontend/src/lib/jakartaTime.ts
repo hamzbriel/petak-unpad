@@ -61,6 +61,29 @@ export function formatJakartaDate(
   }).format(new Date(instant));
 }
 
+export function formatJakartaDateRange(
+  startsAt: string,
+  endsAt: string,
+  options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' },
+): string {
+  const startDate = formatJakartaDate(startsAt, options);
+  const endDate = formatJakartaDate(endsAt, options);
+
+  return startDate === endDate ? startDate : `${startDate} – ${endDate}`;
+}
+
+export function formatJakartaDateTimeRange(startsAt: string, endsAt: string): string {
+  const dateOptions: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
+  const startDate = formatJakartaDate(startsAt, dateOptions);
+  const endDate = formatJakartaDate(endsAt, dateOptions);
+  const startTime = formatJakartaTime(startsAt);
+  const endTime = formatJakartaTime(endsAt);
+
+  return startDate === endDate
+    ? `${startDate} · ${startTime}–${endTime} WIB`
+    : `${startDate} ${startTime} – ${endDate} ${endTime} WIB`;
+}
+
 export function formatJakartaTime(instant: string): string {
   return new Intl.DateTimeFormat('id-ID', {
     timeZone: JAKARTA_TIMEZONE,
@@ -82,6 +105,17 @@ export function formatDateKey(dateKey: string, options: Intl.DateTimeFormatOptio
     ...options,
     timeZone: JAKARTA_TIMEZONE,
   }).format(date);
+}
+
+export function formatDateKeyRange(
+  startDate: string,
+  endDate: string,
+  options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' },
+): string {
+  const start = formatDateKey(startDate, options);
+  const end = formatDateKey(endDate, options);
+
+  return start === end ? start : `${start} – ${end}`;
 }
 
 export function calendarDays(year: number, month: number): string[] {
