@@ -1,15 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import auditoriumImage from '../assets/figma/auditorium-bale-santika.png';
 import calendarIcon from '../assets/icons/calendar.svg';
 import documentIcon from '../assets/icons/document.svg';
 import mapIcon from '../assets/icons/map.svg';
 import searchIcon from '../assets/icons/search.svg';
-import { ActionLink, Card, EmptyState, ErrorState, LoadingState, StatusIndicator } from '../components/ui';
+import { ActionLink, Card, EmptyState, ErrorState, LoadingState } from '../components/ui';
 import { useAuth } from '../features/auth/authContext';
-import { fetchCampusEvents, fetchHealth } from '../lib/api';
+import { fetchCampusEvents } from '../lib/api';
 import { formatJakartaDate, formatJakartaTime } from '../lib/jakartaTime';
-import type { CampusEvent, HealthResponse } from '../types/api';
+import type { CampusEvent } from '../types/api';
 
 const shortcuts = [
   { title: 'Peta Fasilitas', href: '/app/map', icon: mapIcon },
@@ -24,9 +24,6 @@ function formatEventInterval(startsAt: string, endsAt: string): string {
 
 export function HomePage() {
   const { status, user } = useAuth();
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [healthError, setHealthError] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
   const [events, setEvents] = useState<CampusEvent[] | null>(null);
   const [eventsError, setEventsError] = useState(false);
   const [eventsRevision, setEventsRevision] = useState(0);
@@ -38,33 +35,6 @@ export function HomePage() {
   const heroLabel = isAuthenticated ? 'Lihat fasilitas kampus' : 'Masuk untuk melihat fasilitas';
   const eventActionHref = user?.role === 'SARPRAS_ADMIN' ? '/admin/events' : exploreHref;
   const eventActionLabel = user?.role === 'SARPRAS_ADMIN' ? 'Kelola kegiatan' : exploreLabel;
-
-  const acceptHealth = useCallback((result: HealthResponse) => {
-    setHealth(result);
-    setHealthError(false);
-    setIsLoading(false);
-  }, []);
-
-  const rejectHealth = useCallback(() => {
-    setHealth(null);
-    setHealthError(true);
-    setIsLoading(false);
-  }, []);
-
-  const checkHealth = useCallback(
-    () => fetchHealth().then(acceptHealth, rejectHealth),
-    [acceptHealth, rejectHealth],
-  );
-
-  const retryHealth = () => {
-    setIsLoading(true);
-    setHealthError(false);
-    void checkHealth();
-  };
-
-  useEffect(() => {
-    void checkHealth();
-  }, [checkHealth]);
 
   useEffect(() => {
     let active = true;
@@ -112,13 +82,6 @@ export function HomePage() {
           <ActionLink href={exploreHref}>
             {exploreLabel}
           </ActionLink>
-          {isLoading ? (
-            <LoadingState label="Memeriksa koneksi layanan..." />
-          ) : healthError ? (
-            <ErrorState message="Backend belum terhubung." onRetry={retryHealth} />
-          ) : (
-            <StatusIndicator tone="success" label={`Backend: ${health?.status ?? 'aktif'}`} />
-          )}
         </div>
       </section>
 
