@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: petak
+    name: petak-unpad
     runtime: docker
     plan: free
     region: singapore

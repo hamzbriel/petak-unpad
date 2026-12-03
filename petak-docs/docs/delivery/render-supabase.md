@@ -1,8 +1,10 @@
 # Deployment demo gratis: Render + Supabase
 
-Status: konfigurasi disiapkan; URL publik dan integrasi akun harus diverifikasi saat deploy. Target ini untuk demo/pengujian ringan, bukan SLA layanan kampus.
+Status 2026-12-03: deployment Free aktif di [petak-unpad.onrender.com](https://petak-unpad.onrender.com). Target ini untuk demo/pengujian ringan, bukan SLA layanan kampus.
 
-Hasil pemeriksaan persiapan 2026-12-03: frontend lint/build lulus; backend 79 pengujian dan 750 assertions, dengan 5 pengujian PostgreSQL dilewati pada SQLite; Pint dan pemeriksaan sintaks lulus. Image Docker belum dibangun lokal karena Docker tidak tersedia. Proyek Supabase `petak-unpad` sudah dibuat di Singapore dan berstatus sehat; migrasi aplikasi serta konfigurasi S3/OAuth belum dijalankan terhadap proyek tersebut.
+Hasil pemeriksaan 2026-12-03: frontend lint/build lulus; backend 79 pengujian dan 750 assertions, dengan 5 pengujian PostgreSQL dilewati pada SQLite; Pint dan pemeriksaan sintaks lulus. Image Docker berhasil dibangun di Render. PostgreSQL dan bucket privat S3 terhubung; 23 migrasi, 7 fasilitas dan constraint pencegah overlap sudah terpasang. Dua belas pemeriksaan HTTP/routing/cookie lulus. Scheduler berhasil menjalankan perintah lifecycle setelah HOME proses diperbaiki. Google menerima callback produksi dan menampilkan halaman sign-in, tanpa `redirect_uri_mismatch`; login akun kampus dan alur booking/admin/PDF/QR masih perlu penerimaan pengguna.
+
+Layanan produksi Render: `srv-dc8aigt9el5s73fkr7p0`, Singapore, Free, branch `deploy/render-supabase`. Proyek Supabase: `qxknsdjtvmvjhnybvbat`, Singapore. Layanan awal `srv-dc8a0rlg1s2s7397b7r0` dengan URL `petak-to3n.onrender.com` masih dipertahankan; layanan pengganti dibuat langsung sebagai Web Service untuk memperoleh nama URL yang diminta. Blueprint awal tidak mengelola layanan pengganti. `SEED_FACILITY_CATALOG=false` sudah disetel setelah seed pertama. Seluruh secret disimpan pada Environment Render dan salinan lokal yang diabaikan Git/Docker.
 
 ## 1. Buat akun
 
