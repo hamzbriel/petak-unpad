@@ -177,6 +177,19 @@ class BookingApiTest extends TestCase
         ]), 'starts_at');
     }
 
+    public function test_multiday_booking_must_start_and_finish_during_operating_hours(): void
+    {
+        $this->facility->update(['opens_at' => '07:00:00', 'closes_at' => '22:00:00']);
+        $this->assertFieldError($this->submitBooking([
+            'starts_at' => '2026-11-02T16:00:00Z',
+            'ends_at' => '2026-11-03T02:00:00Z',
+        ]), 'starts_at');
+        $this->assertFieldError($this->submitBooking([
+            'starts_at' => '2026-11-02T02:00:00Z',
+            'ends_at' => '2026-11-02T23:00:00Z',
+        ]), 'ends_at');
+    }
+
     public function test_booking_accepts_positive_short_and_multiday_durations_up_to_seven_days(): void
     {
         $this->facility->update(['min_duration_minutes' => 60]);

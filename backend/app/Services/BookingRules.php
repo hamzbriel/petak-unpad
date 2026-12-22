@@ -70,8 +70,13 @@ class BookingRules
             $errors['starts_at'][] = 'Waktu mulai harus mengikuti kelipatan 15 menit.';
         }
 
-        if ($jakartaStart->format('H:i:s') < $opensAt || $jakartaEnd->format('H:i:s') > $closesAt) {
-            $errors['starts_at'][] = 'Jadwal harus berada dalam jam operasional fasilitas.';
+        $startTime = $jakartaStart->format('H:i:s');
+        $endTime = $jakartaEnd->format('H:i:s');
+        if ($startTime < $opensAt || $startTime >= $closesAt) {
+            $errors['starts_at'][] = "Waktu mulai harus dalam jam operasional ($opensAt sampai sebelum $closesAt WIB).";
+        }
+        if ($endTime <= $opensAt || $endTime > $closesAt) {
+            $errors['ends_at'][] = "Waktu selesai harus setelah $opensAt dan paling lambat $closesAt WIB.";
         }
 
         if ($errors !== []) {

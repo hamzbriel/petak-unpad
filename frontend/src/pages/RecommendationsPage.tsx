@@ -40,12 +40,6 @@ const defaultCriteria: RecommendationCriteria = {
 };
 
 function getErrorMessage(error: unknown): string {
-  if (error instanceof ApiError && error.status === 401) {
-    return 'Sesi masuk diperlukan untuk melihat rekomendasi.';
-  }
-  if (error instanceof ApiError && error.status === 403) {
-    return 'Akun ini tidak memiliki akses ke rekomendasi fasilitas.';
-  }
   if (error instanceof ApiError && error.status === 422) {
     return 'Kriteria tidak valid. Periksa jumlah peserta dan rentang waktu yang dipilih.';
   }
@@ -211,7 +205,7 @@ export function RecommendationsPage() {
     const participants = Number(criteria.participants);
 
     if (!Number.isInteger(participants) || participants < 1 || participants > 100000) {
-      setCriteriaError('Jumlah peserta harus antara 1 dan 100.000 orang.');
+      setCriteriaError('Jumlah peserta harus berupa bilangan bulat antara 1 dan 100.000.');
       return;
     }
 
@@ -223,6 +217,14 @@ export function RecommendationsPage() {
     const startTimestamp = Date.parse(jakartaDateTimeToUtc(criteria.start_date, criteria.starts_at));
     const endTimestamp = Date.parse(jakartaDateTimeToUtc(criteria.end_date, criteria.ends_at));
 
+    if (startTimestamp <= Date.now()) {
+      setCriteriaError('Pilih tanggal dan waktu mulai yang belum lewat (WIB).');
+      return;
+    }
+    if (startTimestamp % 900000 !== 0) {
+      setCriteriaError('Waktu mulai harus mengikuti kelipatan 15 menit.');
+      return;
+    }
     if (startTimestamp >= endTimestamp) {
       setCriteriaError('Waktu selesai harus setelah waktu mulai.');
       return;
