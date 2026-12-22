@@ -320,8 +320,8 @@ export function AdminBookingDetailPage() {
   async function handleReject(event: FormEvent) {
     event.preventDefault();
     if (!bookingId || busy) return;
-    if (reason.trim().length < 10) {
-      setReasonError('Alasan penolakan minimal 10 karakter.');
+    if (reason.trim().length < 10 || reason.trim().length > 500) {
+      setReasonError('Alasan penolakan harus terdiri dari 10–500 karakter.');
       return;
     }
     setBusy(true);
@@ -401,7 +401,7 @@ export function AdminBookingDetailPage() {
                 <strong>{booking.document_name}</strong>
               </div>
               <div className="admin-detail__document-actions">
-                <PdfDocumentPreview filename={booking.document_name} loadDocument={() => previewAdminBookingDocument(booking.id)} />
+                <PdfDocumentPreview booking={booking} filename={booking.document_name} loadDocument={() => previewAdminBookingDocument(booking.id)} />
                 <Button variant="outline" onClick={() => void handleDocument()}>Unduh dokumen</Button>
               </div>
             </section>
@@ -450,7 +450,7 @@ export function AdminBookingDetailPage() {
       </Dialog>
       <Dialog open={rejectOpen} onClose={() => setRejectOpen(false)} title="Tolak peminjaman">
         <form onSubmit={handleReject}>
-          <Textarea label="Alasan penolakan" value={reason} onChange={(event) => setReason(event.target.value)} error={reasonError ?? undefined} helperText="Minimal 10 karakter." rows={5} />
+          <Textarea label="Alasan penolakan" value={reason} onChange={(event) => setReason(event.target.value)} error={reasonError ?? undefined} helperText="10–500 karakter." rows={5} />
           {actionError && <p className="admin-page__message" role="alert">{actionError}</p>}
           <div className="dialog__actions"><Button variant="outline" onClick={() => setRejectOpen(false)}>Batal</Button><Button type="submit" disabled={busy}>{busy ? 'Memproses...' : 'Tolak pengajuan'}</Button></div>
         </form>
@@ -464,6 +464,7 @@ export function AdminClosuresPage() {
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
+  const [formError, setFormError] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [facilityId, setFacilityId] = useState('');
   const [startsAt, setStartsAt] = useState('');
@@ -489,12 +490,16 @@ export function AdminClosuresPage() {
 
   async function handleCreate(event: FormEvent) {
     event.preventDefault();
-    if (!facilityId || !startsAt || !endsAt || reason.trim().length < 10) {
-      setError('Lengkapi fasilitas, jadwal, dan alasan minimal 10 karakter.');
-      return;
+    if (!facilityId) return setFormError('Pilih fasilitas yang akan ditutup.');
+    if (!startsAt || !endsAt) return setFormError('Isi waktu mulai dan selesai penutupan.');
+    if (Date.parse(endsAt) <= Date.parse(startsAt)) {
+      return setFormError('Waktu selesai penutupan harus setelah waktu mulai.');
+    }
+    if (reason.trim().length < 10 || reason.trim().length > 500) {
+      return setFormError('Alasan penutupan harus terdiri dari 10–500 karakter.');
     }
     setBusy(true);
-    setError(null);
+    setFormError(null);
     try {
       await createAdminClosure({
         facility_id: facilityId,
@@ -505,7 +510,7 @@ export function AdminClosuresPage() {
       setCreateOpen(false);
       setRevision((value) => value + 1);
     } catch (cause) {
-      setError(cause instanceof ApiError ? cause.message : 'Penutupan fasilitas gagal dibuat.');
+      setFormError(cause instanceof ApiError ? cause.message : 'Penutupan fasilitas gagal dibuat.');
     } finally {
       setBusy(false);
     }
@@ -530,7 +535,7 @@ export function AdminClosuresPage() {
         eyebrow="Ketersediaan fasilitas"
         title="Penutupan fasilitas"
         description="Atur jadwal fasilitas tidak tersedia dan pantau penutupan yang sudah tercatat."
-        action={<Button onClick={() => setCreateOpen(true)}>Buat penutupan</Button>}
+        action={<Button onClick={() => { setFormError(null); setCreateOpen(true); }}>Buat penutupan</Button>}
       />
       {error && <ErrorState message={error} onRetry={() => setRevision((value) => value + 1)} />}
       {!error && closures === null && <LoadingState label="Memuat penutupan..." />}
@@ -539,7 +544,7 @@ export function AdminClosuresPage() {
           <EmptyState
             title="Belum ada penutupan"
             description="Buat penutupan saat fasilitas perlu tidak tersedia untuk peminjaman."
-            action={<Button onClick={() => setCreateOpen(true)}>Buat penutupan</Button>}
+            action={<Button onClick={() => { setFormError(null); setCreateOpen(true); }}>Buat penutupan</Button>}
           />
         </Card>
       )}
@@ -575,7 +580,8 @@ export function AdminClosuresPage() {
           </Select>
           <label className="form-field"><span className="form-field__label">Mulai</span><input className="form-control" type="datetime-local" value={startsAt} onChange={(event) => setStartsAt(event.target.value)} /></label>
           <label className="form-field"><span className="form-field__label">Selesai</span><input className="form-control" type="datetime-local" value={endsAt} onChange={(event) => setEndsAt(event.target.value)} /></label>
-          <Textarea label="Alasan penutupan" value={reason} onChange={(event) => setReason(event.target.value)} helperText="Minimal 10 karakter." rows={4} />
+          <Textarea label="Alasan penutupan" value={reason} onChange={(event) => setReason(event.target.value)} helperText="10–500 karakter." rows={4} />
+          {formError && <p className="admin-page__message" role="alert">{formError}</p>}
           <div className="dialog__actions"><Button variant="outline" onClick={() => setCreateOpen(false)}>Batal</Button><Button type="submit" disabled={busy}>{busy ? 'Memproses...' : 'Buat penutupan'}</Button></div>
         </form>
       </Dialog>
@@ -628,14 +634,11 @@ export function AdminCampusEventsPage() {
     event.preventDefault();
     const starts = new Date(startsAt);
     const ends = new Date(endsAt);
-    if (title.trim().length < 3 || !facilityId || Number.isNaN(starts.getTime()) || Number.isNaN(ends.getTime())) {
-      setFormError('Lengkapi fasilitas, nama kegiatan, dan jadwal yang valid.');
-      return;
-    }
-    if (starts.getTime() <= Date.now() || ends.getTime() <= starts.getTime()) {
-      setFormError('Jadwal harus dimulai pada waktu mendatang dan selesai setelah waktu mulai.');
-      return;
-    }
+    if (!facilityId) return setFormError('Pilih fasilitas kegiatan.');
+    if (title.trim().length < 3) return setFormError('Nama kegiatan minimal 3 karakter.');
+    if (!startsAt || !endsAt) return setFormError('Isi waktu mulai dan selesai kegiatan.');
+    if (starts.getTime() <= Date.now()) return setFormError('Waktu mulai kegiatan harus di masa mendatang.');
+    if (ends <= starts) return setFormError('Waktu selesai kegiatan harus setelah waktu mulai.');
 
     setBusy(true);
     setFormError(null);

@@ -1,3 +1,4 @@
+import { demoRole } from '../features/demo/session';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Badge, Card, EmptyState, ErrorState, LoadingState } from '../components/ui';
@@ -54,7 +55,7 @@ export function FacilityDetailPage() {
     );
   }
 
-  const imagePath = facility.images[0]?.path || '/images/facilities/auditorium-bale-santika.png';
+  const imagePath = facility.images[0]?.path || (demoRole ? '' : '/images/facilities/auditorium-bale-santika.png');
   const heroImage = resolveBackendAssetUrl(imagePath);
 
   return (
@@ -63,9 +64,9 @@ export function FacilityDetailPage() {
         ← Kembali ke katalog
       </Link>
 
-      <div className="facility-detail__hero">
+      {imagePath && <div className="facility-detail__hero">
         <img src={heroImage} alt={facility.name} />
-      </div>
+      </div>}
 
       <div className="facility-detail__content">
         <section className="facility-detail__main">

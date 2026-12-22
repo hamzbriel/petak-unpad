@@ -1,3 +1,4 @@
+import { demoRole, exitDemo } from '../features/demo/session.ts';
 import type {
   FacilitiesApiResponse,
   Facility,
@@ -21,9 +22,9 @@ import type {
   AdminCampusEvent,
 } from '../types/api';
 
-const DEFAULT_BACKEND_ORIGIN = import.meta.env.DEV ? 'http://localhost:8000' : window.location.origin;
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || `${DEFAULT_BACKEND_ORIGIN}/api/v1`;
-const BACKEND_ORIGIN = import.meta.env.VITE_BACKEND_ORIGIN || new URL(API_BASE_URL, window.location.origin).origin;
+const DEFAULT_BACKEND_ORIGIN = import.meta.env?.DEV ? 'http://localhost:8000' : window.location.origin;
+const API_BASE_URL = import.meta.env?.VITE_API_BASE_URL || `${DEFAULT_BACKEND_ORIGIN}/api/v1`;
+const BACKEND_ORIGIN = import.meta.env?.VITE_BACKEND_ORIGIN || new URL(API_BASE_URL, window.location.origin).origin;
 
 export type CurrentUser = {
   id: number;
@@ -48,6 +49,7 @@ export class ApiError extends Error {
 }
 
 export function resolveBackendAssetUrl(path: string): string {
+  if (demoRole) return new URL('../assets/figma/auditorium-bale-santika.png', import.meta.url).href;
   return new URL(path, BACKEND_ORIGIN).toString();
 }
 
@@ -91,6 +93,10 @@ function parseApiError(value: unknown, status: number): ApiError {
 }
 
 async function requestJson<T>(path: string, options: RequestInit = {}): Promise<T> {
+  if (demoRole) {
+    const { demoRequest } = await import('../features/demo/transport.ts');
+    return demoRequest(path, options) as T;
+  }
   const requestPath = path.startsWith('http') ? path : `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
   const headers = new Headers(options.headers);
   headers.set('Accept', 'application/json');
@@ -132,6 +138,7 @@ function getCookie(name: string): string | null {
 }
 
 async function ensureCsrfCookie(): Promise<string> {
+  if (demoRole) return '';
   const response = await fetch(`${BACKEND_ORIGIN}/sanctum/csrf-cookie`, {
     credentials: 'include',
     headers: { Accept: 'application/json' },
@@ -291,6 +298,7 @@ export async function fetchCurrentUser(): Promise<CurrentUser> {
 }
 
 export async function logoutUser(): Promise<void> {
+  if (demoRole) return exitDemo();
   const csrfToken = await ensureCsrfCookie();
   await requestJson('/logout', {
     method: 'POST',
@@ -350,6 +358,10 @@ export async function previewAdminBookingDocument(bookingId: string): Promise<Bl
 }
 
 async function fetchPrivatePdf(path: string): Promise<Blob> {
+  if (demoRole) {
+    const { demoPdf } = await import('../features/demo/transport.ts');
+    return demoPdf(path);
+  }
   const response = await fetch(`${API_BASE_URL}${path}`, {
     credentials: 'include',
     headers: { Accept: 'application/pdf, application/json' },

@@ -1,3 +1,5 @@
+import { participantError, scheduleLimits } from '../features/bookings/validation';
+import { demoRole } from '../features/demo/session';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button, Card, ErrorState, Input, LoadingState, Select, Textarea } from '../components/ui';
@@ -68,10 +70,10 @@ function initialForm(
 
   return {
     facility_id: facilityId ?? '',
-    title: '',
-    organizer: '',
-    pic_name: '',
-    pic_campus_id: '',
+    title: demoRole ? 'Lokakarya desain produk' : '',
+    organizer: demoRole ? 'Komunitas Desain' : '',
+    pic_name: demoRole ? 'Nara Putri' : '',
+    pic_campus_id: demoRole ? 'DEMO001' : '',
     participants: requestedParticipants,
     description: '',
     start_date: requestedStartDate,
@@ -256,7 +258,9 @@ export function BookingWizardPage() {
   const openingTime = facility?.opens_at?.slice(0, 5) ?? '07:00';
   const closingTime = facility?.closes_at?.slice(0, 5) ?? '22:00';
   const maxDurationMinutes = Math.min(facility?.max_duration_minutes ?? 10080, 10080);
-  const bookingDate = formatDateKeyRange(form.start_date, form.end_date);
+  const bookingDate = form.start_date && form.end_date
+    ? formatDateKeyRange(form.start_date, form.end_date)
+    : 'Tanggal belum lengkap';
 
   function updateForm<K extends keyof BookingForm>(key: K, value: BookingForm[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -292,11 +296,8 @@ export function BookingWizardPage() {
     if (form.pic_campus_id.trim().length < 4 || form.pic_campus_id.trim().length > 32) {
       errors.pic_campus_id = 'NPM/NIP harus terdiri dari 4–32 karakter.';
     }
-    if (!Number.isInteger(participants) || participants < 1) {
-      errors.participants = 'Jumlah peserta minimal 1 orang.';
-    } else if (facility && participants > facility.capacity) {
-      errors.participants = `Kapasitas fasilitas maksimal ${facility.capacity} orang.`;
-    }
+    const participantMessage = participantError(participants, facility?.capacity ?? Infinity);
+    if (participantMessage) errors.participants = participantMessage;
     if (form.description.length > 3000) {
       errors.description = 'Deskripsi maksimal 3.000 karakter.';
     }
@@ -318,18 +319,9 @@ export function BookingWizardPage() {
     } else if (form.start_date && form.end_date < form.start_date) {
       errors.end_date = 'Tanggal selesai tidak boleh sebelum tanggal mulai.';
     }
-    if (!form.starts_at) {
-      errors.starts_at = 'Pilih waktu mulai.';
-    } else if (Number(form.starts_at.slice(3, 5)) % 15 !== 0) {
-      errors.starts_at = 'Waktu mulai harus mengikuti kelipatan 15 menit.';
-    } else if (form.starts_at < openingTime) {
-      errors.starts_at = `Fasilitas beroperasi mulai pukul ${openingTime} WIB.`;
-    }
-    if (!form.ends_at) {
-      errors.ends_at = 'Pilih waktu selesai.';
-    } else if (form.ends_at > closingTime) {
-      errors.ends_at = `Fasilitas beroperasi sampai pukul ${closingTime} WIB.`;
-    }
+    if (facility) Object.assign(errors, scheduleLimits(facility, start, end));
+    if (!form.starts_at) errors.starts_at = 'Pilih waktu mulai.';
+    if (!form.ends_at) errors.ends_at = 'Pilih waktu selesai.';
 
     if (Number.isFinite(start) && Number.isFinite(end) && end <= start) {
       errors.ends_at = 'Waktu selesai harus setelah waktu mulai.';
@@ -342,7 +334,7 @@ export function BookingWizardPage() {
     }
     if (documentError) {
       errors.document = documentError;
-    } else if (!document) {
+    } else if (!demoRole && !document) {
       errors.document = 'Unggah satu dokumen PDF sebagai persyaratan.';
     }
 
@@ -359,7 +351,7 @@ export function BookingWizardPage() {
     setValidationMessage(null);
     setServerErrors({});
 
-    if (nextStep === 2) {
+    if (nextStep === 2 && step === 1) {
       const errors = validateActivity();
       if (Object.keys(errors).length > 0) {
         setServerErrors(Object.fromEntries(
@@ -371,17 +363,21 @@ export function BookingWizardPage() {
     }
 
     if (nextStep === 3) {
-      if (loadingAvailability || availabilityError) {
-        setValidationMessage('Pastikan ketersediaan jadwal berhasil dimuat sebelum melanjutkan.');
+      const capacityError = validateActivity().participants;
+      if (capacityError) {
+        setValidationMessage(`${capacityError} Pilih fasilitas lain atau kembali untuk mengubah jumlah peserta.`);
         return;
       }
-
       const errors = validateSchedule();
       if (Object.keys(errors).length > 0) {
         setServerErrors(Object.fromEntries(
           Object.entries(errors).map(([field, message]) => [field, [message]]),
         ));
-        setValidationMessage('Periksa kembali tanggal, waktu, dan dokumen yang ditandai.');
+        setValidationMessage(Object.values(errors)[0]);
+        return;
+      }
+      if (loadingAvailability || availabilityError) {
+        setValidationMessage('Pastikan ketersediaan jadwal berhasil dimuat sebelum melanjutkan.');
         return;
       }
     }
@@ -417,7 +413,7 @@ export function BookingWizardPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (submitting) {
+    if (submitting || step !== 3) {
       return;
     }
 
@@ -426,11 +422,12 @@ export function BookingWizardPage() {
       ...validateSchedule(),
     };
 
-    if (Object.keys(errors).length > 0 || !facility || !document) {
+    if (Object.keys(errors).length > 0 || !facility || (!demoRole && !document)) {
       setServerErrors(Object.fromEntries(
         Object.entries(errors).map(([field, message]) => [field, [message]]),
       ));
-      setValidationMessage('Periksa kembali data pengajuan sebelum mengirim.');
+      setStep(Object.keys(validateActivity()).length ? 1 : 2);
+      setValidationMessage(Object.values(errors)[0] ?? 'Periksa kembali fasilitas dan dokumen.');
       return;
     }
 
@@ -446,9 +443,9 @@ export function BookingWizardPage() {
       end_date: form.end_date,
       startsAt: form.starts_at,
       endsAt: form.ends_at,
-      filename: document.name,
-      size: document.size,
-      modified: document.lastModified,
+      filename: document?.name,
+      size: document?.size,
+      modified: document?.lastModified,
     });
     if (idempotencyRequest.current?.signature !== signature) {
       idempotencyRequest.current = {
@@ -467,7 +464,7 @@ export function BookingWizardPage() {
     payload.set('description', form.description.trim());
     payload.set('starts_at', selectedStartUtc);
     payload.set('ends_at', selectedEndUtc);
-    payload.set('document', document);
+    if (document && !demoRole) payload.set('document', document);
 
     setSubmitting(true);
     setValidationMessage(null);
@@ -480,7 +477,9 @@ export function BookingWizardPage() {
     } catch (error) {
       if (error instanceof ApiError) {
         setServerErrors(error.fields);
-        setValidationMessage(error.message);
+        const fields = Object.keys(error.fields);
+        if (fields.length) setStep(fields.some(field => ['title', 'organizer', 'pic_name', 'pic_campus_id', 'participants', 'description'].includes(field)) ? 1 : 2);
+        setValidationMessage(error.fields[fields[0]]?.[0] ?? error.message);
         if (error.code === 'BOOKING_CONFLICT') {
           setAvailabilityRevision((value) => value + 1);
         }
@@ -731,43 +730,47 @@ export function BookingWizardPage() {
                 )}
               </div>
 
-              <div className="booking-upload">
-                <label className="form-field" htmlFor="booking-document">
-                  <span className="form-field__label">Unggah dokumen (proposal/surat izin kegiatan)</span>
-                  <input
-                    id="booking-document"
-                    className="booking-upload__input"
-                    type="file"
-                    accept="application/pdf,.pdf"
-                    aria-describedby="booking-document-help"
-                    aria-invalid={Boolean(fieldError('document') ?? documentError)}
-                    onChange={(event) => void handleDocumentChange(event.target.files?.[0])}
-                  />
-                </label>
-                <p id="booking-document-help" className="field-helper">
-                  PDF maksimal 10 MiB. Dokumen disimpan secara privat dan hanya dapat diakses pemiliknya.
-                </p>
-                {(fieldError('document') ?? documentError) && (
-                  <p className="field-error" role="alert">{fieldError('document') ?? documentError}</p>
-                )}
-                {document && (
-                  <div className="booking-upload__file">
-                    <span className="booking-upload__file-mark" aria-hidden="true">PDF</span>
-                    <span><strong>{document.name}</strong><small>{prettySize(document.size)} · Siap diunggah</small></span>
-                    <Button
-                      type="button"
-                      variant="quiet"
-                      aria-label="Hapus dokumen"
-                      onClick={() => {
-                        setDocument(null);
-                        setDocumentError(null);
-                      }}
-                    >
-                      Hapus
-                    </Button>
-                  </div>
-                )}
-              </div>
+              {demoRole ? (
+                <p className="auth-notice">Proposal-contoh.pdf dilampirkan otomatis. Tidak perlu mengunggah dokumen pribadi.</p>
+              ) : (
+                <div className="booking-upload">
+                  <label className="form-field" htmlFor="booking-document">
+                    <span className="form-field__label">Unggah dokumen (proposal/surat izin kegiatan)</span>
+                    <input
+                      id="booking-document"
+                      className="booking-upload__input"
+                      type="file"
+                      accept="application/pdf,.pdf"
+                      aria-describedby="booking-document-help"
+                      aria-invalid={Boolean(fieldError('document') ?? documentError)}
+                      onChange={(event) => void handleDocumentChange(event.target.files?.[0])}
+                    />
+                  </label>
+                  <p id="booking-document-help" className="field-helper">
+                    PDF maksimal 10 MiB. Dokumen disimpan secara privat dan hanya dapat diakses pemiliknya.
+                  </p>
+                  {(fieldError('document') ?? documentError) && (
+                    <p className="field-error" role="alert">{fieldError('document') ?? documentError}</p>
+                  )}
+                  {document && (
+                    <div className="booking-upload__file">
+                      <span className="booking-upload__file-mark" aria-hidden="true">PDF</span>
+                      <span><strong>{document.name}</strong><small>{prettySize(document.size)} · Siap diunggah</small></span>
+                      <Button
+                        type="button"
+                        variant="quiet"
+                        aria-label="Hapus dokumen"
+                        onClick={() => {
+                          setDocument(null);
+                          setDocumentError(null);
+                        }}
+                      >
+                        Hapus
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className="booking-step__actions">
                 <Button variant="outline" type="button" onClick={() => moveToStep(1)}>Kembali</Button>
@@ -792,7 +795,7 @@ export function BookingWizardPage() {
                 <div><dt>Waktu</dt><dd>{form.starts_at}–{form.ends_at} WIB</dd></div>
                 <div><dt>Penanggung jawab</dt><dd>{form.pic_name}<small>{form.pic_campus_id}</small></dd></div>
                 <div><dt>Jumlah peserta</dt><dd>{form.participants} orang</dd></div>
-                <div><dt>Dokumen</dt><dd>{document?.name ?? 'Belum ada dokumen'}</dd></div>
+                <div><dt>Dokumen</dt><dd>{demoRole ? 'Proposal-contoh.pdf' : document?.name ?? 'Belum ada dokumen'}</dd></div>
                 {form.description && <div><dt>Deskripsi</dt><dd>{form.description}</dd></div>}
               </dl>
               <p className="booking-review__notice">

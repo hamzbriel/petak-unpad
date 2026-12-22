@@ -1,12 +1,17 @@
+import type { Booking } from '../types/api';
+import { demoRole } from '../features/demo/session';
+import { formatJakartaDateTimeRange } from '../lib/jakartaTime';
 import { useEffect, useState } from 'react';
 import { ApiError } from '../lib/api';
 import { Button, Dialog } from './ui';
 import './pdf-document-preview.css';
 
 export function PdfDocumentPreview({
+  booking,
   filename,
   loadDocument,
 }: {
+  booking: Booking;
   filename: string;
   loadDocument: () => Promise<Blob>;
 }) {
@@ -25,6 +30,7 @@ export function PdfDocumentPreview({
 
   async function handleOpen() {
     setOpen(true);
+    if (demoRole) return;
     setLoading(true);
     setError(null);
     setPreviewUrl(null);
@@ -56,6 +62,18 @@ export function PdfDocumentPreview({
       </Button>
       <Dialog open={open} onClose={handleClose} title={`Pratinjau: ${filename}`} className="dialog--wide">
         <div className="pdf-preview">
+          {demoRole && (
+            <article className="demo-proposal">
+              <strong>Proposal kegiatan contoh · {booking.ticket_number}</strong>
+              <h3>{booking.title}</h3>
+              <p>{booking.facility_name} · {formatJakartaDateTimeRange(booking.starts_at, booking.ends_at)}</p>
+              <p>{booking.organizer} · {booking.participants} peserta</p>
+              <p>Penanggung jawab: {booking.pic_name}</p>
+              <h4>Tujuan kegiatan</h4>
+              <p>{booking.description || 'Simulasi peminjaman fasilitas kampus.'}</p>
+              <small>Dokumen simulasi. Tidak berlaku untuk peminjaman atau akses fasilitas.</small>
+            </article>
+          )}
           {loading && <p role="status" aria-live="polite">Memuat dokumen...</p>}
           {error && <div className="pdf-preview__error" role="alert"><p>{error}</p><Button variant="outline" onClick={() => void handleOpen()}>Coba lagi</Button></div>}
           {previewUrl && <iframe className="pdf-preview__frame" src={previewUrl} title={`Pratinjau dokumen ${filename}`} />}

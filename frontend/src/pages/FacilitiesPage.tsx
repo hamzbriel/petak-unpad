@@ -1,3 +1,4 @@
+import { demoRole } from '../features/demo/session';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ActionLink, Badge, Card, EmptyState, ErrorState, LoadingState, SearchBar, Select } from '../components/ui';
@@ -31,13 +32,13 @@ function FacultyCard({ faculty, onSelect }: { faculty: Faculty; onSelect: () => 
 }
 
 function FacilityCard({ facility }: { facility: Facility }) {
-  const imagePath = facility.images[0]?.path || '/images/facilities/auditorium-bale-santika.png';
+  const imagePath = facility.images[0]?.path || (demoRole ? '' : '/images/facilities/auditorium-bale-santika.png');
 
   return (
     <article className="facility-card">
-      <Link className="facility-card__image-link" to={`/app/facilities/${facility.id}`}>
+      {imagePath && <Link className="facility-card__image-link" to={`/app/facilities/${facility.id}`}>
         <img src={resolveBackendAssetUrl(imagePath)} alt={facility.name} />
-      </Link>
+      </Link>}
       <div className="facility-card__body">
         <div className="facility-card__meta">
           <Badge>{facility.kind}</Badge>

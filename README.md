@@ -61,7 +61,15 @@ Frontend akan berjalan di `http://localhost:5173`
 - Backend health: http://localhost:8000/api/v1/health
 - Google login and protected `/app/*` routes: see [local authentication setup](petak-docs/docs/delivery/local-setup.md)
 
-The public landing page remains available at `/`. Facility catalog, details, and map require a verified Google account ending exactly in `@mail.unpad.ac.id`. Local password login and public registration are not supported.
+Guests can explore the facility catalog, details, map, availability, calendar and recommendations. Booking, history, notifications and profile require a verified Google account ending exactly in `@mail.unpad.ac.id`. Admin pages also require the SARPRAS_ADMIN role. Local password login and public registration are not supported.
+
+## Demo portofolio
+
+Buka `/login` dan pilih **Demo Pengguna** atau **Demo Admin**. Buat pengajuan dengan data fiktif dan proposal contoh, lalu pilih **Beralih ke Admin** untuk meninjau pengajuan. Kembali ke pengguna untuk melihat notifikasi dan tiket. QR demo hanya memuat teks simulasi.
+
+Data simulasi tersimpan di `sessionStorage` pada tab tersebut. **Keluar demo** menghapus data demo dan kembali ke situs biasa. Sesi Google yang sudah ada tetap aktif. Klien demo menangani permintaan data dan PDF secara lokal tanpa akses ke API Laravel atau Supabase.
+
+Jalankan `npm run test:frontend` dengan Node 22.19+ untuk menguji pergantian peran, alur peminjaman, PDF, dan isolasi jaringan klien API.
 
 ## Project Structure
 

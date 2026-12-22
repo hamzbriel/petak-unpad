@@ -1,3 +1,4 @@
+import { demoRole } from '../features/demo/session';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import backIcon from '../assets/icons/sprint-6-back.svg';
@@ -18,6 +19,7 @@ export function ETicketPage() {
     bookingId: string;
     booking: Booking | null;
     pdfUrl: string | null;
+    qr?: string;
     error: string | null;
   } | null>(null);
   const currentResult = result?.bookingId === bookingId ? result : null;
@@ -47,12 +49,16 @@ export function ETicketPage() {
         }
 
         const pdf = await downloadBookingTicketPdf(bookingId);
+        const qr = demoRole
+          ? await (await import('../features/demo/pdf')).demoQr(response.data.ticket_number)
+          : undefined;
         objectUrl = URL.createObjectURL(pdf);
         if (active) {
           setResult({
             bookingId,
             booking: response.data,
             pdfUrl: objectUrl,
+            qr,
             error: null,
           });
         } else {
@@ -155,10 +161,12 @@ export function ETicketPage() {
               <strong>{booking.ticket_number}</strong>
             </div>
             <div className="booking-ticket-card__preview">
-              <iframe title="Pratinjau PDF e-ticket dengan QR verifikasi" src={pdfUrl} />
+              {currentResult.qr
+                ? <img src={currentResult.qr} alt="QR simulasi, tidak berlaku untuk akses fasilitas" style={{ margin: 'auto', width: 196 }} />
+                : <iframe title="Pratinjau PDF e-ticket dengan QR verifikasi" src={pdfUrl} />}
             </div>
             <p className="booking-ticket-card__note">
-              Tunjukkan e-ticket ini kepada petugas gedung saat pembukaan akses fasilitas.
+              {demoRole ? 'Tiket dan QR simulasi tidak berlaku untuk akses fasilitas.' : 'Tunjukkan e-ticket ini kepada petugas gedung saat pembukaan akses fasilitas.'}
             </p>
             <a className="button button--primary booking-ticket-card__download" href={pdfUrl} download={`${booking.ticket_number}.pdf`}>
               <img src={downloadIcon} alt="" />

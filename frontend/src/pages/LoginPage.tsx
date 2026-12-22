@@ -1,5 +1,6 @@
+import { demoRole, enterDemo, type DemoRole } from '../features/demo/session';
 import { useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { Button, ErrorState } from '../components/ui';
 import { BrandLogo } from '../components/BrandLogo';
 import { getGoogleLoginUrl } from '../lib/api';
@@ -20,10 +21,33 @@ function getReturnPath(state: unknown): string {
   return '/app';
 }
 
+function loginMessage(returnTo: string) {
+  switch (returnTo.split(/[?#]/)[0]) {
+    case '/app/bookings':
+      return 'Masuk dengan akun Unpad untuk melihat riwayat peminjamanmu.';
+    case '/app/profile':
+      return 'Masuk dengan akun Unpad untuk melihat profilmu.';
+    case '/app/bookings/new':
+      return 'Masuk dengan akun Unpad untuk melanjutkan pengajuan peminjaman.';
+    default:
+      return 'Gunakan akun Unpad untuk mengakses fitur pribadi.';
+  }
+}
+
 export function LoginPage() {
   const location = useLocation();
   const returnTo = getReturnPath(location.state);
   const [error, setError] = useState<string | null>(null);
+
+  if (demoRole) return <Navigate replace to={demoRole === 'USER' ? '/app' : '/admin'} />;
+
+  function start(role: DemoRole) {
+    try {
+      enterDemo(role);
+    } catch {
+      setError('Aktifkan penyimpanan sesi di browser untuk mencoba demo.');
+    }
+  }
 
   return (
     <div className="auth-page">
@@ -45,7 +69,7 @@ export function LoginPage() {
           <div className="auth-heading">
             <p className="auth-content__eyebrow">Selamat datang</p>
             <h1>Masuk ke PetaK</h1>
-            <p>Gunakan akun civitas akademika Unpad untuk melanjutkan.</p>
+            <p>{loginMessage(returnTo)}</p>
           </div>
 
           {error && <ErrorState message={error} onRetry={() => setError(null)} />}
@@ -65,6 +89,15 @@ export function LoginPage() {
           <div className="auth-notice" role="note">
             Hanya email Google terverifikasi dengan domain tepat <strong>@mail.unpad.ac.id</strong> yang dapat masuk.
           </div>
+          <section className="demo-access" aria-labelledby="demo-title">
+            <h2 id="demo-title">Coba tanpa akun Unpad</h2>
+            <p>Simulasikan peminjaman dan persetujuan dengan data contoh. Data demo terhapus saat keluar.</p>
+            <div>
+              <Button onClick={() => start('USER')}>Demo Pengguna</Button>
+              <Button variant="outline" onClick={() => start('SARPRAS_ADMIN')}>Demo Admin</Button>
+            </div>
+          </section>
+          <Link className="demo-browse" to="/app/facilities">Jelajahi fasilitas tanpa masuk</Link>
         </main>
       </div>
     </div>

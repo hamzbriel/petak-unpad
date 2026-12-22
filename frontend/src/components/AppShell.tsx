@@ -1,3 +1,4 @@
+import { demoRole, enterDemo } from '../features/demo/session';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import historyIcon from '../assets/icons/history.svg';
@@ -24,10 +25,7 @@ function Navigation({ orientation }: NavigationProps) {
   const { pathname } = useLocation();
   const { user } = useAuth();
   const items = user?.role === 'SARPRAS_ADMIN'
-    ? [
-        ...navigationItems,
-        { label: 'Admin', to: '/admin', icon: profileIcon },
-      ]
+    ? [...navigationItems, { label: 'Admin', to: '/admin', icon: profileIcon }]
     : navigationItems;
 
   return (
@@ -85,7 +83,7 @@ function ShellHeader() {
                 void logout().catch(() => setLogoutError('Tidak dapat keluar. Periksa koneksi lalu coba lagi.'));
               }}
             >
-              Keluar
+              {demoRole ? 'Keluar demo' : 'Keluar'}
             </Button>
           </div>
         ) : status === 'anonymous' || status === 'error' ? (
@@ -99,6 +97,15 @@ function ShellHeader() {
         )}
         {logoutError && <span className="app-header__logout-error" role="alert">{logoutError}</span>}
       </div>
+      {demoRole && (
+        <div className="demo-bar">
+          <strong>Demo {demoRole === 'USER' ? 'Pengguna' : 'Admin'}</strong>
+          <span>Simulasi lokal. Gunakan data fiktif.</span>
+          <button type="button" onClick={() => enterDemo(demoRole === 'USER' ? 'SARPRAS_ADMIN' : 'USER')}>
+            {demoRole === 'USER' ? 'Beralih ke Admin' : 'Beralih ke Pengguna'}
+          </button>
+        </div>
+      )}
     </header>
   );
 }

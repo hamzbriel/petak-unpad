@@ -1,3 +1,4 @@
+import { demoRole } from '../features/demo/session';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge, Card, ErrorState, LoadingState } from '../components/ui';
@@ -63,8 +64,8 @@ export function ProfilePage() {
         </div>
         <div className="profile-hero__connection">
           <span className="profile-connection-dot" aria-hidden="true" />
-          <span>Akun terhubung</span>
-          <span className="profile-hero__connection-source">Google Unpad</span>
+          <span>{demoRole ? 'Simulasi lokal' : 'Akun terhubung'}</span>
+          <span className="profile-hero__connection-source">{demoRole ? 'Akun contoh' : 'Google Unpad'}</span>
         </div>
       </section>
 
@@ -96,10 +97,10 @@ export function ProfilePage() {
             </div>
           </dl>
 
-          <div className="profile-info-note">
+          {!demoRole && <div className="profile-info-note">
             <strong>Data tersinkron dari Google Unpad</strong>
             <p>Nama dan email mengikuti akun Google Anda. Pengubahan profil belum tersedia di PetaK.</p>
-          </div>
+          </div>}
         </Card>
 
         <div className="profile-aside">
@@ -133,7 +134,7 @@ export function ProfilePage() {
           <Card className="profile-security">
             <p className="eyebrow">Keamanan</p>
             <h2>Akun dikelola dengan aman</h2>
-            <p>Anda masuk menggunakan Google Unpad. Gunakan tombol <strong>Keluar</strong> di bagian atas halaman untuk mengakhiri sesi.</p>
+            <p>{demoRole ? 'Data simulasi dihapus saat Anda keluar dari demo.' : <>Anda masuk menggunakan Google Unpad. Gunakan tombol <strong>Keluar</strong> di bagian atas halaman untuk mengakhiri sesi.</>}</p>
           </Card>
         </div>
       </div>

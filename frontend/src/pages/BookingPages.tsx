@@ -366,7 +366,7 @@ export function BookingDetailPage() {
           <div className="booking-detail__document">
             <span>Dokumen: <strong>{booking.document_name}</strong></span>
             <div className="booking-detail__document-actions">
-              <PdfDocumentPreview filename={booking.document_name} loadDocument={() => previewBookingDocument(booking.id)} />
+              <PdfDocumentPreview booking={booking} filename={booking.document_name} loadDocument={() => previewBookingDocument(booking.id)} />
               <Button variant="outline" onClick={() => void handleDocumentDownload()} disabled={downloading}>
                 {downloading ? 'Mengunduh...' : 'Unduh dokumen'}
               </Button>
