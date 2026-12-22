@@ -1,5 +1,5 @@
 import { participantError, scheduleLimits } from '../features/bookings/validation';
-import { demoRole } from '../features/demo/session';
+import { demoRole, demoUserName } from '../features/demo/session';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button, Card, ErrorState, Input, LoadingState, Select, Textarea } from '../components/ui';
@@ -72,7 +72,7 @@ function initialForm(
     facility_id: facilityId ?? '',
     title: demoRole ? 'Lokakarya desain produk' : '',
     organizer: demoRole ? 'Komunitas Desain' : '',
-    pic_name: demoRole ? 'Nara Putri' : '',
+    pic_name: demoRole ? demoUserName : '',
     pic_campus_id: demoRole ? 'DEMO001' : '',
     participants: requestedParticipants,
     description: '',

@@ -1,4 +1,5 @@
 export type DemoRole = 'USER' | 'SARPRAS_ADMIN';
+export const demoUserName = 'Username Demo';
 
 const roleKey = 'petak.demo.role';
 export const dataKey = 'petak.demo.v1';

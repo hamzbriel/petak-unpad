@@ -31,7 +31,10 @@ if (isMainThread) {
   const api = await import('../src/lib/api.ts');
   const { enterDemo } = await import('../src/features/demo/session.ts');
   const role = step === 'review' ? 'SARPRAS_ADMIN' : 'USER';
-  assert.equal((await api.fetchCurrentUser()).role, role);
+  const user = await api.fetchCurrentUser();
+  assert.equal(user.role, role);
+  assert.equal(user.display_name, role === 'USER' ? 'Username Demo' : 'Admin Demo');
+  if (role === 'USER') assert.equal(user.email, 'username.demo@example.test');
   const facility_id = (await api.fetchFacilities()).data[0].id;
   const date = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
   const starts_at = date + 'T02:00:00Z';
@@ -66,6 +69,9 @@ if (isMainThread) {
   } else if (step === 'review') {
     const [b, other] = (await api.fetchAdminBookings({ status: 'PENDING' })).data;
     assert.equal(b.title, 'Demo Test');
+    assert.equal(b.submitter.name, 'Username Demo');
+    assert.equal(b.pic_name, 'Demo');
+    assert.equal(other.pic_name, 'Username Demo');
     assert.equal((await api.previewAdminBookingDocument(b.id)).type, 'application/pdf');
     await api.approveAdminBooking(b.id);
     await api.rejectAdminBooking(other.id, 'Jadwal tidak sesuai');

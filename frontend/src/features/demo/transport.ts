@@ -1,7 +1,7 @@
 import { ApiError } from '../../lib/api.ts';
 import { participantError, scheduleLimits } from '../bookings/validation.ts';
 import type { AdminBookingDetail, AdminCampusEvent, BookingStatus, Facility, FacilityClosure, UserNotification } from '../../types/api.ts';
-import { dataKey, demoRole } from './session.ts';
+import { dataKey, demoRole, demoUserName } from './session.ts';
 
 const now = () => new Date().toISOString();
 const day = (offset: number, hour = 9) => {
@@ -28,7 +28,7 @@ const facilities: Facility[] = ['Auditorium Bale Santika', 'Lapang Basket MIPA',
   images: i === 0 ? [{ id: 'auditorium', facility_id: 'demo-room-0', path: 'auditorium', is_primary: true, sort_order: 0 }] : [],
 }));
 
-const student = { id: 1, name: 'Nara Putri' };
+const student = { id: 1, name: demoUserName };
 const sample = (i: number, title: string, status: BookingStatus, offset: number): AdminBookingDetail => ({
   id: 'demo-' + i, ticket_number: 'DEMO-00' + i, title, status,
   facility_id: facilities[i].id, facility_name: facilities[i].name,
@@ -55,7 +55,16 @@ type State = {
 
 function load(): State {
   const saved = sessionStorage.getItem(dataKey);
-  if (saved) return JSON.parse(saved);
+  if (saved) {
+    const state: State = JSON.parse(saved);
+    // Keep existing demo bookings and any custom PIC when the demo account is renamed.
+    for (const booking of state.bookings) {
+      if (booking.submitter?.id !== student.id || booking.submitter.name === student.name) continue;
+      if (booking.pic_name === booking.submitter.name) booking.pic_name = student.name;
+      booking.submitter = student;
+    }
+    return state;
+  }
   const approved = sample(1, 'Latihan basket bersama', 'APPROVED', 5);
   approved.reviewed_at = day(-1);
   approved.reviewed_by = 2;
@@ -111,7 +120,7 @@ function read(state: State, path: string, q: URLSearchParams) {
   const admin = demoRole === 'SARPRAS_ADMIN';
   switch (path) {
     case '/me': return { data: { id: admin ? 2 : 1, role: demoRole, avatar_url: null,
-      display_name: admin ? 'Admin Demo' : student.name, email: admin ? 'admin@example.test' : 'nara@example.test' } };
+      display_name: admin ? 'Admin Demo' : student.name, email: admin ? 'admin@example.test' : 'username.demo@example.test' } };
     case '/faculties': return { data: faculties };
     case '/locations': return { data: facilities.map(f => f.location) };
     case '/facilities':
