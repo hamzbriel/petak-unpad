@@ -40,20 +40,20 @@ function App() {
             <Route index element={<HomePage />} />
             <Route path="forbidden" element={<ForbiddenPage />} />
             <Route path="tickets/verify/:token" element={<TicketVerificationPage />} />
+            <Route path="app" element={<HomePage />} />
+            <Route path="app/facilities" element={<FacilitiesPage />} />
+            <Route path="app/facilities/:facilityId" element={<FacilityDetailPage />} />
+            <Route
+              path="app/map"
+              element={
+                <Suspense fallback={<LoadingState label="Memuat peta fasilitas..." />}>
+                  <FacilityMapPage />
+                </Suspense>
+              }
+            />
+            <Route path="app/calendar" element={<CalendarPage />} />
+            <Route path="app/recommendations" element={<RecommendationsPage />} />
             <Route element={<RequireAuth />}>
-              <Route path="app" element={<HomePage />} />
-              <Route path="app/facilities" element={<FacilitiesPage />} />
-              <Route path="app/facilities/:facilityId" element={<FacilityDetailPage />} />
-              <Route
-                path="app/map"
-                element={
-                  <Suspense fallback={<LoadingState label="Memuat peta fasilitas..." />}>
-                    <FacilityMapPage />
-                  </Suspense>
-                }
-              />
-              <Route path="app/calendar" element={<CalendarPage />} />
-              <Route path="app/recommendations" element={<RecommendationsPage />} />
               <Route path="app/bookings/new" element={<BookingWizardPage />} />
               <Route path="app/bookings" element={<BookingHistoryPage />} />
               <Route path="app/bookings/:bookingId/submitted" element={<BookingSubmittedPage />} />

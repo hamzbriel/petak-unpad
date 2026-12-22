@@ -23,16 +23,12 @@ function formatEventInterval(startsAt: string, endsAt: string): string {
 }
 
 export function HomePage() {
-  const { status, user } = useAuth();
+  const { user } = useAuth();
   const [events, setEvents] = useState<CampusEvent[] | null>(null);
   const [eventsError, setEventsError] = useState(false);
   const [eventsRevision, setEventsRevision] = useState(0);
-  const isAuthenticated = status === 'authenticated';
-  const facilityHref = isAuthenticated ? '/app/facilities' : '/login';
-  const facilityActionLabel = isAuthenticated ? 'Cari fasilitas kampus' : 'Masuk untuk mencari fasilitas kampus';
-  const exploreHref = isAuthenticated ? '/app/facilities' : '/login';
-  const exploreLabel = isAuthenticated ? 'Jelajahi fasilitas' : 'Masuk untuk menjelajah';
-  const heroLabel = isAuthenticated ? 'Lihat fasilitas kampus' : 'Masuk untuk melihat fasilitas';
+  const exploreHref = '/app/facilities';
+  const exploreLabel = 'Jelajahi fasilitas';
   const eventActionHref = user?.role === 'SARPRAS_ADMIN' ? '/admin/events' : exploreHref;
   const eventActionLabel = user?.role === 'SARPRAS_ADMIN' ? 'Kelola kegiatan' : exploreLabel;
 
@@ -64,9 +60,9 @@ export function HomePage() {
   return (
     <div className="home-page">
       <div className="home-search-band">
-        <Link className="home-search-link" to={facilityHref}>
+        <Link className="home-search-link" to={exploreHref}>
           <img src={searchIcon} alt="" aria-hidden="true" />
-          <span>{facilityActionLabel}</span>
+          <span>Cari fasilitas kampus</span>
         </Link>
       </div>
       <section className="home-intro" aria-labelledby="home-title">
@@ -85,7 +81,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <Link className="home-hero" to={facilityHref}>
+      <Link className="home-hero" to={exploreHref}>
         <img
           className="home-hero__image"
           src={auditoriumImage}
@@ -94,7 +90,7 @@ export function HomePage() {
         <span className="home-hero__scrim" aria-hidden="true" />
         <span className="home-hero__content">
           <span className="home-hero__title">Temukan ruang yang tepat untuk kegiatanmu</span>
-          <span className="home-hero__link">{heroLabel}</span>
+          <span className="home-hero__link">Lihat fasilitas kampus</span>
         </span>
       </Link>
 

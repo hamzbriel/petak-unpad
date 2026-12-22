@@ -51,12 +51,9 @@ class FacilityRecommendationsApiTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_recommendations_require_an_active_authenticated_session(): void
+    public function test_guests_can_get_recommendations(): void
     {
-        $this->getJson('/api/v1/recommendations')->assertUnauthorized();
-
-        $this->actingAs($this->user)
-            ->getJson($this->recommendationUrl())
+        $this->getJson($this->recommendationUrl())
             ->assertOk()
             ->assertJsonPath('meta.timezone', 'Asia/Jakarta');
     }

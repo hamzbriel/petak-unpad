@@ -17,17 +17,26 @@ class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guest_cannot_access_session_or_catalog_endpoints(): void
+    public function test_guest_cannot_access_private_endpoints(): void
     {
         $this->getJson('/api/v1/me')
             ->assertUnauthorized()
             ->assertJsonPath('error.code', 'UNAUTHENTICATED');
 
-        $this->getJson('/api/v1/facilities')
-            ->assertUnauthorized();
+        foreach (['bookings', 'notifications', 'admin/overview'] as $path) {
+            $this->getJson("/api/v1/{$path}")->assertUnauthorized();
+        }
+    }
 
-        $this->getJson('/api/v1/locations')
-            ->assertUnauthorized();
+    public function test_guest_can_explore_facilities_and_schedules(): void
+    {
+        $this->seed(FacilityCatalogSeeder::class);
+        $id = Facility::where('status', 'ACTIVE')->where('bookable', true)->firstOrFail()->id;
+        $range = 'start_at=2027-01-01T00:00:00Z&end_at=2027-01-02T00:00:00Z';
+
+        foreach (['locations', 'faculties', 'facilities', "facilities/{$id}", "facilities/{$id}/availability?{$range}", "calendar?{$range}"] as $path) {
+            $this->getJson("/api/v1/{$path}")->assertOk()->assertJsonStructure(['data']);
+        }
     }
 
     public function test_authenticated_user_receives_safe_session_identity(): void
@@ -43,7 +52,7 @@ class AuthenticationTest extends TestCase
             ->assertJsonMissingPath('data.password');
     }
 
-    public function test_disabled_user_is_forbidden_from_session_and_catalog(): void
+    public function test_disabled_user_is_forbidden_from_session(): void
     {
         $user = $this->user(['is_active' => false]);
 
@@ -135,13 +144,13 @@ class AuthenticationTest extends TestCase
             ]);
         });
 
-        $this->withSession(['auth.return_to' => '/app/facilities']);
+        $this->withSession(['auth.return_to' => '/app/bookings/new?facility_id=abc&date=2027-01-01']);
         $sessionIdBefore = $this->app['session.store']->getId();
 
         $response = $this
             ->get('/auth/google/callback?code=mock-code&state=mock-state');
 
-        $response->assertRedirect('http://localhost:5173/app/facilities');
+        $response->assertRedirect('http://localhost:5173/app/bookings/new?facility_id=abc&date=2027-01-01');
         $this->assertNotSame($sessionIdBefore, $this->app['session.store']->getId());
         $this->assertAuthenticated();
         $this->assertDatabaseHas('users', [
