@@ -51,5 +51,6 @@ coverage/
 Thumbs.db
 
 # Documentation
-# petak-docs/
+/docs/
+/petak-docs/
 .claude/
